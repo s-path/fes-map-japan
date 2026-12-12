@@ -21,6 +21,9 @@ function todayJst() {
   return { y, m, key: s };
 }
 
+/** カレンダーの帯（フェス名）の大きさ。空いている段にも同じ高さを使う */
+const EV_BOX =
+  "font-en -mx-px block overflow-hidden whitespace-nowrap px-[3px] py-px text-[9px] leading-normal sm:px-1.5 sm:text-[11px] lg:px-2 lg:py-0.5 lg:text-[13px]";
 const EV_COLORS = ["bg-ev-blue text-brand", "bg-ev-pink text-ev-pink-ink"];
 const DOT_COLORS = ["bg-brand", "bg-accent"];
 
@@ -57,7 +60,8 @@ export function FesCalendar() {
           今日
         </button>
       </div>
-      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
+      {/* PCは2か月を縦に並べ、1か月を横幅いっぱいの帯にして1日のマスを広く取る */}
+      <div className="grid grid-cols-1 items-start gap-5">
         <Month ym={start} today={today} />
         <div className="hidden lg:block">
           <Month ym={addMonth(start, 1)} today={today} />
@@ -65,6 +69,33 @@ export function FesCalendar() {
       </div>
     </div>
   );
+}
+
+/**
+ * 週ごとに、フェスを表示する段（上から何番目か）を決め、その日の段ごとのフェスを返す（空いている段は null）。
+ * 同じ週の中では同じフェスが同じ段に並ぶので、日をまたぐ帯が上下にずれない。
+ */
+function lanesForDay(key: string, week: (string | null)[], fests: Fest[]): { lane: number; fest: Fest | null }[] {
+  const days = week.filter((k): k is string => k !== null);
+  const inWeek = fests
+    .map((f) => ({ f, ds: days.filter((k) => f.dates.includes(k)) }))
+    .filter((x) => x.ds.length > 0)
+    .sort((a, b) => a.ds[0].localeCompare(b.ds[0]) || b.ds.length - a.ds.length);
+  const used: Set<string>[] = [];
+  const owner: Map<string, Fest>[] = [];
+  for (const { f, ds } of inWeek) {
+    let lane = used.findIndex((u) => ds.every((k) => !u.has(k)));
+    if (lane === -1) {
+      lane = used.length;
+      used.push(new Set());
+      owner.push(new Map());
+    }
+    for (const k of ds) {
+      used[lane].add(k);
+      owner[lane].set(k, f);
+    }
+  }
+  return owner.map((o, lane) => ({ lane, fest: o.get(key) ?? null }));
 }
 
 function Month({ ym, today }: { ym: YM; today: string | null }) {
@@ -99,8 +130,10 @@ function Month({ ym, today }: { ym: YM; today: string | null }) {
       <div className="grid grid-cols-7">
         {cells.map((d, i) => {
           const cellKey = d === null ? `blank-${i}` : toKey(y, m, d);
-          if (d === null) return <div key={cellKey} className="border-surface min-h-16 border-t sm:min-h-[84px]" />;
+          if (d === null)
+            return <div key={cellKey} className="border-surface min-h-16 border-t sm:min-h-[84px] lg:min-h-[104px]" />;
           const dow = i % 7;
+          const week = cells.slice(i - dow, i - dow + 7).map((x) => (x === null ? null : toKey(y, m, x)));
           const isToday = today === cellKey;
           const numColor = isToday
             ? "bg-accent text-white font-extrabold"
@@ -112,31 +145,35 @@ function Month({ ym, today }: { ym: YM; today: string | null }) {
           return (
             <div
               key={cellKey}
-              className="border-line flex min-h-16 min-w-0 flex-col gap-[3px] border-t pt-1.5 pb-1 sm:min-h-[84px]"
+              className="border-line flex min-h-16 min-w-0 flex-col gap-[3px] border-t pt-1.5 pb-1 sm:min-h-[84px] lg:min-h-[104px] lg:gap-1"
             >
               <span
                 className={`font-en grid size-[26px] place-items-center self-center rounded-full text-sm font-semibold sm:size-[30px] sm:text-base ${numColor}`}
               >
                 {d}
               </span>
-              {fests
-                .filter((f) => f.dates.includes(cellKey))
-                .map((f) => {
-                  // 日程が途中で途切れるフェス（例：9/12・13と9/19〜21）は、まとまりごとに帯の端を丸める
-                  const first = !f.dates.includes(shiftDay(cellKey, -1));
-                  const last = !f.dates.includes(shiftDay(cellKey, 1));
-                  const showName = first || dow === 0 || d === 1;
+              {lanesForDay(cellKey, week, fests).map(({ lane, fest: f }) => {
+                if (!f)
                   return (
-                    <Link
-                      key={f.slug}
-                      href={`/fes/${f.slug}`}
-                      title={f.name}
-                      className={`font-en -mx-px block overflow-hidden px-[3px] py-px text-[9px] leading-normal font-bold whitespace-nowrap no-underline hover:brightness-95 sm:px-1.5 sm:text-[11px] ${EV_COLORS[colorIdx(f)]} ${first ? "ml-[3px] rounded-l-[5px]" : ""} ${last ? "mr-[3px] rounded-r-[5px]" : ""}`}
-                    >
-                      {showName ? f.name : " "}
-                    </Link>
+                    <span key={`empty-${lane}`} aria-hidden="true" className={EV_BOX}>
+                      {"\u00a0"}
+                    </span>
                   );
-                })}
+                // 日程が途中で途切れるフェス（例：9/12・13と9/19〜21）は、まとまりごとに帯の端を丸める
+                const first = !f.dates.includes(shiftDay(cellKey, -1));
+                const last = !f.dates.includes(shiftDay(cellKey, 1));
+                const showName = first || dow === 0 || d === 1;
+                return (
+                  <Link
+                    key={f.slug}
+                    href={`/fes/${f.slug}`}
+                    title={f.name}
+                    className={`${EV_BOX} font-bold no-underline hover:brightness-95 ${EV_COLORS[colorIdx(f)]} ${first ? "ml-[3px] rounded-l-[5px]" : ""} ${last ? "mr-[3px] rounded-r-[5px]" : ""}`}
+                  >
+                    {showName ? f.name : " "}
+                  </Link>
+                );
+              })}
             </div>
           );
         })}
