@@ -27,15 +27,15 @@ export default function Home() {
 
       <section id="map" className="bg-fv relative overflow-hidden px-4 pt-8 pb-7 sm:px-6 sm:pt-14 sm:pb-10">
         <h1 className="sr-only">FES MAP JAPAN 全国ロックフェスマップ</h1>
-        <div className="mx-auto mb-4 flex max-w-[760px] flex-col items-center gap-3.5 text-center sm:gap-[18px]">
+        <div className="mx-auto mb-4 flex max-w-[1360px] flex-col items-start gap-3.5 text-left sm:gap-[18px]">
           <span className="animate-pop text-brand inline-flex items-center gap-2 rounded-full bg-white/70 py-1.5 pr-3.5 pl-2.5 text-[13px] font-extrabold tracking-[0.04em] backdrop-blur-md">
             <i className="bg-accent size-2 rounded-full" />
             全国ロックフェスマップ 2027
           </span>
-          <p className="m-0 text-sm leading-[1.9] font-medium sm:text-[17px]">
+          <p className="m-0 max-w-[640px] text-sm leading-[1.9] font-medium sm:text-[17px]">
             地図から気になるフェスを選んでください。日程・会場・アクセス・宿まで、行くための情報をまとめました。
           </p>
-          <div className="flex flex-wrap items-center justify-center gap-5">
+          <div className="flex flex-wrap items-center gap-5">
             <Link
               href="#big"
               className="bg-brand shadow-btn hover:shadow-lift inline-block rounded-full px-5 py-3 text-[15px] font-bold text-white no-underline transition hover:-translate-y-0.5 hover:text-white sm:px-[26px] sm:py-3.5"
