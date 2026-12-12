@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Footer, Header } from "@/components/Header";
+import { NearbyHotels } from "@/components/NearbyHotels";
 import { ACCESS, mapSearchUrl } from "@/data/access";
 import { FESTS, formatDates, formatDatesByYear, getFest } from "@/data/fests";
 
@@ -12,6 +13,8 @@ export function generateStaticParams() {
 }
 
 export const dynamicParams = false;
+// 楽天トラベルの宿の一覧を1日1回更新する
+export const revalidate = 86400;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
@@ -146,22 +149,7 @@ export default async function FestPage({ params }: Props) {
               )}
             </div>
           </div>
-          <div className={BOX}>
-            <h2 className="text-ink m-0 mb-3 text-lg font-black">周辺の宿</h2>
-            <p className="m-0 text-[15px] leading-[1.8]">
-              開催日の周辺は宿が早く埋まります。日程が決まったら、会場近くの宿を早めに探しておくのがおすすめです。
-            </p>
-            <div className="mt-4 flex flex-wrap gap-2.5">
-              <a
-                className={LINK_BTN}
-                href={mapSearchUrl(`${f.venue} 周辺 ホテル`)}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                会場周辺の宿を地図で探す ↗
-              </a>
-            </div>
-          </div>
+          <NearbyHotels fest={f} />
         </div>
         <aside className={BOX}>
           <h2 className="text-ink m-0 mb-3 text-lg font-black">{f.region}のほかのフェス</h2>

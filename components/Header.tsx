@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { hotelsEnabled } from "@/lib/hotels";
 
 const NAV = [
   { href: "/#map", label: "地図でさがす" },
@@ -56,9 +57,15 @@ export function Footer() {
   return (
     <footer className="bg-brand mt-18 flex flex-wrap items-center justify-between gap-3 px-4 py-7 text-white sm:px-10 sm:py-8">
       <span className="font-en text-lemon text-xl font-black tracking-tight sm:text-[22px]">FES MAP JAPAN</span>
-      <p className="m-0 text-[13px] opacity-90">
-        掲載情報は各フェスの公式サイトで確認しています。最新情報は必ず公式サイトでご確認ください。
-      </p>
+      <div className="flex flex-col gap-1.5 text-[13px] opacity-90 sm:items-end">
+        <p className="m-0">
+          掲載情報は各フェスの公式サイトで確認しています。最新情報は必ず公式サイトでご確認ください。
+        </p>
+        {hotelsEnabled() && <p className="m-0">当サイトはアフィリエイト広告（楽天アフィリエイト）を利用しています。</p>}
+        <Link href="/privacy" className="text-white underline underline-offset-2">
+          プライバシーポリシー
+        </Link>
+      </div>
     </footer>
   );
 }
