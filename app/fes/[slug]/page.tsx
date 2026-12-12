@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Footer, Header } from "@/components/Header";
+import { ACCESS, mapSearchUrl } from "@/data/access";
 import { FESTS, formatDates, formatDatesByYear, getFest } from "@/data/fests";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -27,6 +28,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 const WRAP = "mx-auto max-w-[1280px] px-4 sm:px-10";
+const LINK_BTN =
+  "inline-block rounded-full bg-surface px-4 py-2 text-sm font-bold text-brand no-underline transition hover:-translate-y-0.5";
 const BOX = "rounded-[22px] bg-white px-[26px] py-6 shadow-soft";
 
 export default async function FestPage({ params }: Props) {
@@ -34,6 +37,7 @@ export default async function FestPage({ params }: Props) {
   const f = getFest(slug);
   if (!f) notFound();
 
+  const access = ACCESS[f.slug];
   const near = FESTS.filter((x) => x.region === f.region && x.slug !== f.slug).slice(0, 5);
   const facts = [
     {
@@ -109,13 +113,54 @@ export default async function FestPage({ params }: Props) {
         <div className="flex flex-col gap-5">
           <div className={BOX}>
             <h2 className="text-ink m-0 mb-3 text-lg font-black">アクセス</h2>
-            <p className="m-0 text-[15px] leading-[1.8]">
-              会場までの行き方（電車・シャトルバス・駐車場）は準備中です。最新情報は公式サイトをご確認ください。
+            <p className="text-muted m-0 mb-3 text-[13px]">
+              会場：{f.venue}（{f.pref}）
             </p>
+            {access ? (
+              <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5 text-[15px] leading-[1.8]">
+                {access.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+            ) : (
+              <p className="m-0 text-[15px] leading-[1.8]">
+                会場までの行き方（電車・シャトルバス・駐車場）は、公式サイトのアクセス情報をご確認ください。
+              </p>
+            )}
+            <p className="text-muted m-0 mt-3 text-xs leading-relaxed">
+              ※主に2026年開催時の情報です。シャトルバスの発着地・料金・駐車場は年によって変わるため、最新情報は必ず公式サイトでご確認ください。
+            </p>
+            <div className="mt-4 flex flex-wrap gap-2.5">
+              <a
+                className={LINK_BTN}
+                href={mapSearchUrl(`${f.venue} ${f.pref}`)}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                会場の地図を見る ↗
+              </a>
+              {f.url && (
+                <a className={LINK_BTN} href={f.url} target="_blank" rel="noopener noreferrer">
+                  公式サイトで確認 ↗
+                </a>
+              )}
+            </div>
           </div>
           <div className={BOX}>
             <h2 className="text-ink m-0 mb-3 text-lg font-black">周辺の宿</h2>
-            <p className="m-0 text-[15px] leading-[1.8]">会場周辺の宿の情報は準備中です。</p>
+            <p className="m-0 text-[15px] leading-[1.8]">
+              開催日の周辺は宿が早く埋まります。日程が決まったら、会場近くの宿を早めに探しておくのがおすすめです。
+            </p>
+            <div className="mt-4 flex flex-wrap gap-2.5">
+              <a
+                className={LINK_BTN}
+                href={mapSearchUrl(`${f.venue} 周辺 ホテル`)}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                会場周辺の宿を地図で探す ↗
+              </a>
+            </div>
           </div>
         </div>
         <aside className={BOX}>
