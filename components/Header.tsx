@@ -12,7 +12,7 @@ const TICKER =
 
 export function Header() {
   return (
-    <header className="border-line bg-base flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3 sm:gap-4 sm:px-10 sm:py-[18px]">
+    <header className="border-line bg-surface flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3 sm:gap-4 sm:px-10 sm:py-[18px]">
       <Link href="/" className="text-body flex items-center gap-2.5 no-underline">
         <svg
           width="34"

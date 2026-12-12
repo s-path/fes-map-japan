@@ -209,7 +209,7 @@ export const FESTS: Fest[] = [
     venue: "千葉市蘇我スポーツ公園",
     format: "野外",
     size: "大",
-    dates: [],
+    dates: [...range("2026-09-12", "2026-09-13"), ...range("2026-09-19", "2026-09-21")],
     url: "https://rijfes.jp/",
   },
   {
@@ -341,9 +341,9 @@ export const FESTS: Fest[] = [
     venue: "ポートメッセなごや",
     format: "屋内",
     size: "大",
-    dates: [],
+    dates: range("2026-02-07", "2026-02-08"),
     url: "https://blarefest.com/",
-    note: "coldrain主催",
+    note: "coldrain主催。不定期開催",
   },
   {
     slug: "fest-inazuma",
@@ -354,7 +354,7 @@ export const FESTS: Fest[] = [
     venue: "草津市 烏丸半島芝生広場",
     format: "野外",
     size: "大",
-    dates: [],
+    dates: range("2026-09-19", "2026-09-21"),
     url: "https://fest-inazuma.com/",
     note: "旧イナズマロック フェス",
   },
@@ -380,7 +380,7 @@ export const FESTS: Fest[] = [
     venue: "舞洲スポーツアイランド",
     format: "野外",
     size: "大",
-    dates: [],
+    dates: [...range("2026-07-25", "2026-07-26"), ...range("2026-08-01", "2026-08-02")],
   },
   {
     slug: "rush-ball",
@@ -499,7 +499,7 @@ export const FESTS: Fest[] = [
     venue: "熊本県農業公園カントリーパーク",
     format: "野外",
     size: "大",
-    dates: [],
+    dates: range("2026-09-26", "2026-09-27"),
     url: "https://1chancefes.com/",
     note: "WANIMA主催",
   },
@@ -521,12 +521,36 @@ export function getFest(slug: string): Fest | undefined {
   return FESTS.find((f) => f.slug === slug);
 }
 
-/** 開催日を「2026年7月24日〜26日」の形にする */
+/** 日付を指定した日数ずらす（YYYY-MM-DD） */
+export function shiftDay(date: string, diff: number): string {
+  const d = new Date(`${date}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + diff);
+  return d.toISOString().slice(0, 10);
+}
+
+/** 日付の配列を、連続する日ごとのまとまりに分ける（例：9/12・13 と 9/19〜21） */
+export function toRuns(dates: string[]): string[][] {
+  const runs: string[][] = [];
+  for (const d of [...dates].sort()) {
+    const last = runs.at(-1);
+    if (last && shiftDay(last[last.length - 1], 1) === d) last.push(d);
+    else runs.push([d]);
+  }
+  return runs;
+}
+
+/** 開催日を「2026年7月24日〜26日」「2026年9月12日〜13日、19日〜21日」の形にする */
 export function formatDates(f: Fest): string {
   if (f.dates.length === 0) return `例年${f.period}（日程未発表）`;
-  const [y, m, d] = f.dates[0].split("-").map(Number);
-  const last = f.dates[f.dates.length - 1].split("-").map(Number);
-  if (f.dates.length === 1) return `${y}年${m}月${d}日`;
-  if (last[1] === m) return `${y}年${m}月${d}日〜${last[2]}日`;
-  return `${y}年${m}月${d}日〜${last[1]}月${last[2]}日`;
+  let prevMonth = 0;
+  return toRuns(f.dates)
+    .map((run, i) => {
+      const [y, m, d] = run[0].split("-").map(Number);
+      const [, lm, ld] = run[run.length - 1].split("-").map(Number);
+      const head = i === 0 ? `${y}年${m}月${d}日` : m === prevMonth ? `${d}日` : `${m}月${d}日`;
+      const tail = run.length === 1 ? "" : lm === m ? `〜${ld}日` : `〜${lm}月${ld}日`;
+      prevMonth = lm;
+      return head + tail;
+    })
+    .join("、");
 }
