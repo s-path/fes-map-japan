@@ -16,9 +16,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const f = getFest(slug);
   if (!f) return {};
+  const title = `${f.name}（${f.pref}）の日程・会場`;
+  const description = `${f.name}は例年${f.period}に${f.pref}の${f.venue}で開催されるロックフェスです。日程・会場・形式をまとめています。`;
   return {
-    title: `${f.name}（${f.pref}）の日程・会場 | FES MAP JAPAN`,
-    description: `${f.name}は例年${f.period}に${f.pref}の${f.venue}で開催されるロックフェスです。日程・会場・形式をまとめています。`,
+    title,
+    description,
+    alternates: { canonical: `/fes/${f.slug}` },
+    openGraph: { type: "article", url: `/fes/${f.slug}`, title, description },
   };
 }
 
