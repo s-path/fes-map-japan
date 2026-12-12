@@ -22,80 +22,95 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
+const WRAP = "mx-auto max-w-[1280px] px-4 sm:px-10";
+const BOX = "rounded-[22px] bg-white px-[26px] py-6 shadow-soft";
+
 export default async function FestPage({ params }: Props) {
   const { slug } = await params;
   const f = getFest(slug);
   if (!f) notFound();
 
   const near = FESTS.filter((x) => x.region === f.region && x.slug !== f.slug).slice(0, 5);
+  const facts = [
+    { label: "開催日", value: formatDates(f) },
+    { label: "会場", value: f.venue },
+    { label: "形式", value: f.format },
+    { label: "最終確認", value: "2026年12月" },
+  ];
 
   return (
     <>
       <Header />
-      <nav className="crumb" aria-label="パンくず">
-        <Link href="/">トップ</Link> ／ <Link href="/#area">{f.region}</Link> ／ {f.name}
+      <nav className={`${WRAP} pt-5 text-[13px]`} aria-label="パンくず">
+        <Link href="/" className="no-underline">
+          トップ
+        </Link>{" "}
+        ／{" "}
+        <Link href="/#area" className="no-underline">
+          {f.region}
+        </Link>{" "}
+        ／ {f.name}
       </nav>
 
-      <section className="dhero">
-        <div className="dhero-in">
-          <div>
-            <div className="tags">
-              <span className="tag">{f.pref}</span>
-              <span className="tag">{f.format}</span>
-              <span className="tag">規模：{f.size}</span>
-            </div>
-            <h1>{f.name}</h1>
-            <p>
-              例年{f.period}に{f.pref}の{f.venue}で開催されるロックフェス。
-              {f.note ? `${f.note}。` : ""}
-            </p>
-            {f.url && (
-              <a className="btn btn-w" href={f.url} target="_blank" rel="noopener noreferrer">
-                公式サイトを見る ↗
-              </a>
-            )}
+      <section className={`${WRAP} mt-5`}>
+        <div className="bg-brand relative overflow-hidden rounded-[22px] px-[22px] py-7 text-white sm:rounded-[28px] sm:p-12">
+          <div className="mb-4 flex flex-wrap gap-2">
+            {[f.pref, f.format, `規模：${f.size}`].map((t) => (
+              <span key={t} className="bg-lemon text-body rounded-full px-3 py-1 text-[13px] font-black">
+                {t}
+              </span>
+            ))}
           </div>
+          <h1 className="animate-pop font-en m-0 mb-3.5 text-[32px] leading-[1.1] font-black tracking-tight sm:text-[52px]">
+            {f.name}
+          </h1>
+          <p className="m-0 mb-[22px] max-w-[560px] text-base leading-[1.8]">
+            例年{f.period}に{f.pref}の{f.venue}で開催されるロックフェス。
+            {f.note ? `${f.note}。` : ""}
+          </p>
+          {f.url && (
+            <a
+              className="text-brand inline-block rounded-full bg-white px-[26px] py-3.5 text-[15px] font-bold no-underline transition hover:-translate-y-0.5"
+              href={f.url}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              公式サイトを見る ↗
+            </a>
+          )}
         </div>
       </section>
 
-      <div className="facts">
-        <div className="fact">
-          <small>開催日</small>
-          <b>{formatDates(f)}</b>
-        </div>
-        <div className="fact">
-          <small>会場</small>
-          <b>{f.venue}</b>
-        </div>
-        <div className="fact">
-          <small>形式</small>
-          <b>{f.format}</b>
-        </div>
-        <div className="fact">
-          <small>最終確認</small>
-          <b>2026年12月</b>
-        </div>
+      <div className={`${WRAP} mt-6 grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-4`}>
+        {facts.map((x) => (
+          <div key={x.label} className="shadow-soft rounded-[18px] bg-white px-5 py-[18px]">
+            <small className="text-muted mb-1.5 block text-xs font-bold">{x.label}</small>
+            <b className="text-ink text-base">{x.value}</b>
+          </div>
+        ))}
       </div>
 
-      <div className="dgrid">
-        <div>
-          <div className="box">
-            <h2>アクセス</h2>
-            <p>会場までの行き方（電車・シャトルバス・駐車場）は準備中です。最新情報は公式サイトをご確認ください。</p>
+      <div className={`${WRAP} mt-6 grid grid-cols-1 items-start gap-5 lg:grid-cols-[2fr_1fr]`}>
+        <div className="flex flex-col gap-5">
+          <div className={BOX}>
+            <h2 className="text-ink m-0 mb-3 text-lg font-black">アクセス</h2>
+            <p className="m-0 text-[15px] leading-[1.8]">
+              会場までの行き方（電車・シャトルバス・駐車場）は準備中です。最新情報は公式サイトをご確認ください。
+            </p>
           </div>
-          <div className="box">
-            <h2>周辺の宿</h2>
-            <p>会場周辺の宿の情報は準備中です。</p>
+          <div className={BOX}>
+            <h2 className="text-ink m-0 mb-3 text-lg font-black">周辺の宿</h2>
+            <p className="m-0 text-[15px] leading-[1.8]">会場周辺の宿の情報は準備中です。</p>
           </div>
         </div>
-        <aside className="box">
-          <h2>{f.region}のほかのフェス</h2>
-          <ul className="near">
+        <aside className={BOX}>
+          <h2 className="text-ink m-0 mb-3 text-lg font-black">{f.region}のほかのフェス</h2>
+          <ul className="m-0 flex list-none flex-col gap-2.5 p-0">
             {near.map((x) => (
               <li key={x.slug}>
-                <Link href={`/fes/${x.slug}`}>
+                <Link href={`/fes/${x.slug}`} className="text-ink font-bold no-underline">
                   {x.name}
-                  <small>
+                  <small className="text-muted block text-xs font-medium">
                     {x.pref}・{x.period}
                   </small>
                 </Link>

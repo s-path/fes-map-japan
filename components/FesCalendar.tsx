@@ -6,8 +6,9 @@ import { FESTS, type Fest } from "@/data/fests";
 
 type YM = { y: number; m: number }; // m は 1〜12
 
+const WEEK = ["日", "月", "火", "水", "木", "金", "土"];
 const pad = (n: number) => String(n).padStart(2, "0");
-const key = (y: number, m: number, d: number) => `${y}-${pad(m)}-${pad(d)}`;
+const toKey = (y: number, m: number, d: number) => `${y}-${pad(m)}-${pad(d)}`;
 const addMonth = ({ y, m }: YM, diff: number): YM => {
   const t = y * 12 + (m - 1) + diff;
   return { y: Math.floor(t / 12), m: (t % 12) + 1 };
@@ -16,9 +17,12 @@ const addMonth = ({ y, m }: YM, diff: number): YM => {
 /** 日本時間の今日 */
 function todayJst() {
   const s = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Tokyo" });
-  const [y, m, d] = s.split("-").map(Number);
-  return { y, m, d, key: s };
+  const [y, m] = s.split("-").map(Number);
+  return { y, m, key: s };
 }
+
+const EV_COLORS = ["bg-ev-blue text-brand", "bg-ev-pink text-ev-pink-ink"];
+const DOT_COLORS = ["bg-brand", "bg-accent"];
 
 export function FesCalendar() {
   const [today, setToday] = useState<string | null>(null);
@@ -30,21 +34,34 @@ export function FesCalendar() {
     setStart({ y: t.y, m: t.m });
   }, []);
 
-  const goToday = () => {
-    const t = todayJst();
-    setStart({ y: t.y, m: t.m });
-  };
+  const navBtn =
+    "size-10 cursor-pointer rounded-full bg-white text-lg font-bold text-ink shadow-soft transition-transform hover:-translate-y-0.5";
 
   return (
     <div>
-      <div className="cal-bar">
-        <button type="button" className="cal-nav" onClick={() => setStart((s) => addMonth(s, -1))} aria-label="前の月">‹</button>
-        <button type="button" className="cal-nav" onClick={() => setStart((s) => addMonth(s, 1))} aria-label="次の月">›</button>
-        <button type="button" className="cal-today" onClick={goToday}>今日</button>
+      <div className="mb-5 flex items-center gap-2">
+        <button type="button" className={navBtn} onClick={() => setStart((s) => addMonth(s, -1))} aria-label="前の月">
+          ‹
+        </button>
+        <button type="button" className={navBtn} onClick={() => setStart((s) => addMonth(s, 1))} aria-label="次の月">
+          ›
+        </button>
+        <button
+          type="button"
+          className="bg-line text-ink cursor-pointer rounded-full px-[18px] py-[9px] text-sm font-bold"
+          onClick={() => {
+            const t = todayJst();
+            setStart({ y: t.y, m: t.m });
+          }}
+        >
+          今日
+        </button>
       </div>
-      <div className="mps">
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
         <Month ym={start} today={today} />
-        <Month ym={addMonth(start, 1)} today={today} />
+        <div className="hidden lg:block">
+          <Month ym={addMonth(start, 1)} today={today} />
+        </div>
       </div>
     </div>
   );
@@ -53,47 +70,68 @@ export function FesCalendar() {
 function Month({ ym, today }: { ym: YM; today: string | null }) {
   const { y, m } = ym;
   const prefix = `${y}-${pad(m)}-`;
-  const fests = FESTS.filter((f) => f.dates.some((d) => d.startsWith(prefix))).sort((a, b) => {
-    const da = a.dates.find((d) => d.startsWith(prefix))!;
-    const db = b.dates.find((d) => d.startsWith(prefix))!;
-    return da.localeCompare(db);
-  });
-  const color = (f: Fest) => `c${fests.indexOf(f) % 2}`;
+  const firstIn = (f: Fest) => f.dates.find((d) => d.startsWith(prefix)) ?? "";
+  const fests = FESTS.filter((f) => firstIn(f) !== "").sort((a, b) => firstIn(a).localeCompare(firstIn(b)));
+  const colorIdx = (f: Fest) => fests.indexOf(f) % 2;
 
   const firstDow = new Date(Date.UTC(y, m - 1, 1)).getUTCDay();
   const days = new Date(Date.UTC(y, m, 0)).getUTCDate();
-  const cells: (number | null)[] = [...Array(firstDow).fill(null), ...Array.from({ length: days }, (_, i) => i + 1)];
+  const cells: (number | null)[] = [
+    ...Array<null>(firstDow).fill(null),
+    ...Array.from({ length: days }, (_, i) => i + 1),
+  ];
   while (cells.length % 7) cells.push(null);
 
   return (
-    <div className="mp">
-      <div className="mh">
-        <span className="my">{y}年</span>
-        <span className="mm">{m}月</span>
-        <span className="mc">{fests.length}フェス</span>
+    <div className="shadow-soft rounded-[18px] bg-white px-2.5 pt-[18px] pb-3 sm:rounded-3xl sm:px-7 sm:pt-7 sm:pb-5">
+      <div className="mb-[18px] flex items-baseline gap-2.5">
+        <span className="font-en text-accent text-[15px] font-extrabold">{y}年</span>
+        <span className="font-en text-ink text-[28px] leading-none font-black tracking-tight sm:text-[34px]">
+          {m}月
+        </span>
+        <span className="text-muted ml-auto text-[13px] font-bold">{fests.length}フェス</span>
       </div>
-      <div className="wk">
-        {["日", "月", "火", "水", "木", "金", "土"].map((w) => (
+      <div className="text-muted grid grid-cols-7 pb-2 text-center text-xs font-bold">
+        {WEEK.map((w) => (
           <span key={w}>{w}</span>
         ))}
       </div>
-      <div className="gr">
+      <div className="grid grid-cols-7">
         {cells.map((d, i) => {
-          if (d === null) return <div key={i} className="cd out" />;
-          const k = key(y, m, d);
+          const cellKey = d === null ? `blank-${i}` : toKey(y, m, d);
+          if (d === null) return <div key={cellKey} className="border-base min-h-16 border-t sm:min-h-[84px]" />;
           const dow = i % 7;
-          const numCls = ["num", dow === 0 ? "sun" : dow === 6 ? "sat" : "", today === k ? "today" : ""].join(" ");
+          const isToday = today === cellKey;
+          const numColor = isToday
+            ? "bg-accent text-white font-extrabold"
+            : dow === 0
+              ? "text-accent"
+              : dow === 6
+                ? "text-brand"
+                : "text-ink";
           return (
-            <div key={i} className="cd">
-              <span className={numCls}>{d}</span>
+            <div
+              key={cellKey}
+              className="border-line flex min-h-16 min-w-0 flex-col gap-[3px] border-t pt-1.5 pb-1 sm:min-h-[84px]"
+            >
+              <span
+                className={`font-en grid size-[26px] place-items-center self-center rounded-full text-sm font-semibold sm:size-[30px] sm:text-base ${numColor}`}
+              >
+                {d}
+              </span>
               {fests
-                .filter((f) => f.dates.includes(k))
+                .filter((f) => f.dates.includes(cellKey))
                 .map((f) => {
-                  const first = f.dates[0] === k;
-                  const last = f.dates[f.dates.length - 1] === k;
+                  const first = f.dates[0] === cellKey;
+                  const last = f.dates[f.dates.length - 1] === cellKey;
                   const showName = first || dow === 0 || d === 1;
                   return (
-                    <Link key={f.slug} href={`/fes/${f.slug}`} className={`ev ${color(f)}${first ? " first" : ""}${last ? " last" : ""}`} title={f.name}>
+                    <Link
+                      key={f.slug}
+                      href={`/fes/${f.slug}`}
+                      title={f.name}
+                      className={`font-en -mx-px block overflow-hidden px-[3px] py-px text-[9px] leading-normal font-bold whitespace-nowrap no-underline hover:brightness-95 sm:px-1.5 sm:text-[11px] ${EV_COLORS[colorIdx(f)]} ${first ? "ml-[3px] rounded-l-[5px]" : ""} ${last ? "mr-[3px] rounded-r-[5px]" : ""}`}
+                    >
                       {showName ? f.name : " "}
                     </Link>
                   );
@@ -102,16 +140,20 @@ function Month({ ym, today }: { ym: YM; today: string | null }) {
           );
         })}
       </div>
-      <div className="lst">
-        {fests.length === 0 && <span className="none">この月の掲載フェスはまだありません</span>}
+      <div className="border-line mt-3.5 flex flex-col border-t">
+        {fests.length === 0 && <span className="text-muted px-1 py-3 text-sm">この月の掲載フェスはまだありません</span>}
         {fests.map((f) => {
           const inMonth = f.dates.filter((d) => d.startsWith(prefix)).map((d) => Number(d.slice(8)));
           const span = inMonth.length > 1 ? `${m}/${inMonth[0]}–${inMonth[inMonth.length - 1]}` : `${m}/${inMonth[0]}`;
           return (
-            <Link key={f.slug} href={`/fes/${f.slug}`} className="li">
-              <span className={`lid ${color(f)}`} />
-              <span className="lin">{f.name}</span>
-              <span className="liv">
+            <Link
+              key={f.slug}
+              href={`/fes/${f.slug}`}
+              className="border-base grid grid-cols-[10px_1fr] items-center gap-x-3 border-b px-1 py-3 no-underline sm:grid-cols-[10px_1fr_auto]"
+            >
+              <span className={`size-2.5 rounded-full ${DOT_COLORS[colorIdx(f)]}`} />
+              <span className="font-en text-ink text-[15px] font-extrabold">{f.name}</span>
+              <span className="text-muted col-start-2 text-[13px] sm:col-start-auto">
                 {span}・{f.venue}
               </span>
             </Link>

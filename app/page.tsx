@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { FesCalendar } from "@/components/FesCalendar";
 import { FesMap } from "@/components/FesMap";
-import { Footer, Header, Ticker } from "@/components/Header";
-import { BIG_FEST_SLUGS, FESTS, REGIONS, getFest } from "@/data/fests";
+import { Footer, Header, SectionHead, Ticker } from "@/components/Header";
+import { BIG_FEST_SLUGS, FESTS, type Fest, getFest, REGIONS } from "@/data/fests";
 
 const SHORT: Record<string, string> = {
   "fuji-rock": "FUJI ROCK",
@@ -15,62 +15,69 @@ const SHORT: Record<string, string> = {
   "monster-bash": "MONSTER baSH",
 };
 
+const SECTION = "mx-auto max-w-[1280px] px-4 pt-10 pb-4 sm:px-10 sm:pt-18 sm:pb-6";
+
 export default function Home() {
-  const big = BIG_FEST_SLUGS.map((s) => getFest(s)!).filter(Boolean);
+  const big = BIG_FEST_SLUGS.map((s) => getFest(s)).filter((f): f is Fest => Boolean(f));
 
   return (
     <>
       <Header />
       <Ticker />
 
-      <section id="map" className="fv">
+      <section id="map" className="bg-fv relative overflow-hidden px-4 pt-8 pb-7 sm:px-6 sm:pt-14 sm:pb-10">
         <h1 className="sr-only">FES MAP JAPAN 全国ロックフェスマップ</h1>
-        <div className="fvtext">
-          <span className="badge">
-            <i />
+        <div className="mx-auto mb-4 flex max-w-[760px] flex-col items-center gap-3.5 text-center sm:gap-[18px]">
+          <span className="animate-pop text-brand inline-flex items-center gap-2 rounded-full bg-white/70 py-1.5 pr-3.5 pl-2.5 text-[13px] font-extrabold tracking-[0.04em] backdrop-blur-md">
+            <i className="bg-accent size-2 rounded-full" />
             全国ロックフェスマップ 2027
           </span>
-          <p className="lead">地図から気になるフェスを選んでください。日程・会場・アクセス・宿まで、行くための情報をまとめました。</p>
-          <div className="fv-actions">
-            <Link className="btn" href="#big">
+          <p className="m-0 text-sm leading-[1.9] font-medium sm:text-[17px]">
+            地図から気になるフェスを選んでください。日程・会場・アクセス・宿まで、行くための情報をまとめました。
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-5">
+            <Link
+              href="#big"
+              className="bg-brand shadow-btn hover:shadow-lift inline-block rounded-full px-5 py-3 text-[15px] font-bold text-white no-underline transition hover:-translate-y-0.5 hover:text-white sm:px-[26px] sm:py-3.5"
+            >
               大型フェスを見る →
             </Link>
-            <div className="stat">
-              <b>{FESTS.length}</b>
-              <span>フェス掲載中</span>
+            <div className="animate-pop flex items-baseline gap-1.5 [animation-delay:.4s]">
+              <b className="font-en text-brand text-[40px] leading-none font-black tracking-[-0.04em]">
+                {FESTS.length}
+              </b>
+              <span className="text-sm font-bold">フェス掲載中</span>
             </div>
           </div>
         </div>
         <FesMap />
       </section>
 
-      <section id="calendar" className="sec">
-        <div className="sec-head">
-          <h2>
-            <span className="en">CALENDAR</span>
-            <span className="jp">開催カレンダー</span>
-          </h2>
-        </div>
+      <section id="calendar" className={SECTION}>
+        <SectionHead en="CALENDAR" jp="開催カレンダー" />
         <FesCalendar />
       </section>
 
-      <section id="big" className="sec">
-        <div className="sec-head">
-          <h2>
-            <span className="en">BIG FES!!</span>
-            <span className="jp">大型フェス</span>
-          </h2>
-        </div>
-        <div className="cards">
+      <section id="big" className={SECTION}>
+        <SectionHead en="BIG FES!!" jp="大型フェス" />
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-5">
           {big.map((f) => (
-            <Link key={f.slug} href={`/fes/${f.slug}`} className="card">
-              <div className="top">
-                <span className="month">{f.period}</span>
-                <span className="cn">{SHORT[f.slug] ?? f.name}</span>
+            <Link
+              key={f.slug}
+              href={`/fes/${f.slug}`}
+              className="group shadow-lift flex flex-col overflow-hidden rounded-[22px] bg-white no-underline transition duration-300 ease-[cubic-bezier(.2,.8,.2,1)] hover:-translate-y-1.5"
+            >
+              <div className="bg-brand group-hover:bg-accent relative flex h-24 items-end p-3.5 transition-colors duration-250 sm:h-[120px]">
+                <span className="bg-lemon text-body absolute top-3 left-3 rounded-full px-3 py-0.5 text-[13px] font-black">
+                  {f.period}
+                </span>
+                <span className="font-en text-xl font-black tracking-tight text-white sm:text-2xl">
+                  {SHORT[f.slug] ?? f.name}
+                </span>
               </div>
-              <div className="body">
-                <b>{f.name}</b>
-                <span>
+              <div className="flex flex-col gap-1.5 px-[18px] pt-4 pb-5">
+                <b className="text-[17px] font-black">{f.name}</b>
+                <span className="text-sm">
                   {f.pref}・{f.venue}
                 </span>
               </div>
@@ -79,27 +86,24 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="area" className="sec">
-        <div className="sec-head">
-          <h2>
-            <span className="en">AREA</span>
-            <span className="jp">地方からさがす</span>
-          </h2>
-        </div>
-        <div className="areas">
+      <section id="area" className={SECTION}>
+        <SectionHead en="AREA" jp="地方からさがす" />
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-4">
           {REGIONS.map((r) => {
             const list = FESTS.filter((f) => f.region === r);
             return (
-              <div key={r} className="area">
-                <h3>
+              <div key={r} className="shadow-soft rounded-[18px] bg-white px-5 py-[18px]">
+                <h3 className="text-brand m-0 mb-2.5 flex justify-between text-base font-black">
                   {r}
-                  <span>{list.length}フェス</span>
+                  <span className="text-muted text-[13px]">{list.length}フェス</span>
                 </h3>
-                <ul>
+                <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
                   {list.map((f) => (
                     <li key={f.slug}>
-                      <Link href={`/fes/${f.slug}`}>{f.name}</Link>
-                      <small>{f.period}</small>
+                      <Link href={`/fes/${f.slug}`} className="text-ink text-sm font-bold no-underline">
+                        {f.name}
+                      </Link>
+                      <small className="text-muted ml-1.5 text-xs">{f.period}</small>
                     </li>
                   ))}
                 </ul>

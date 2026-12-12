@@ -1,24 +1,40 @@
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import { FESTS, type Fest } from "@/data/fests";
 import { MAP_BOX, PREF_LAYOUT, STAGE } from "@/data/mapLayout";
 import { MAP_PATHS } from "@/data/mapPaths";
 
 const pct = (v: number, total: number) => `${((v / total) * 100).toFixed(2)}%`;
+/** PCで並べるカードの高さ（ステージ座標）。リード線の終点を決めるのに使う */
+const cardHeight = (n: number) => 28 + 22 * n;
 
 export function FesMap() {
-  const groups = PREF_LAYOUT.map((l) => ({ ...l, fests: FESTS.filter((f) => f.pref === l.pref) })).filter((g) => g.fests.length > 0);
-  const lineHeight = (n: number) => 28 + 22 * n;
+  const groups = PREF_LAYOUT.map((l) => ({ ...l, fests: FESTS.filter((f) => f.pref === l.pref) })).filter(
+    (g) => g.fests.length > 0,
+  );
+
+  // PCではCSS変数で位置を渡し、lg: のときだけ絶対配置にする
+  const mapBoxVars = {
+    "--x": pct(MAP_BOX.x, STAGE.w),
+    "--y": pct(MAP_BOX.y, STAGE.h),
+    "--w": pct(MAP_BOX.w * MAP_BOX.scale, STAGE.w),
+    "--h": pct(MAP_BOX.h * MAP_BOX.scale, STAGE.h),
+  } as CSSProperties;
 
   return (
-    <div className="stage">
-      <svg className="leaders" viewBox={`0 0 ${STAGE.w} ${STAGE.h}`} aria-hidden="true">
+    <div className="relative mx-auto flex max-w-[1360px] flex-col gap-5 lg:@container lg:block lg:aspect-[1280/900]">
+      <svg
+        className="pointer-events-none absolute inset-0 hidden size-full lg:block"
+        viewBox={`0 0 ${STAGE.w} ${STAGE.h}`}
+        aria-hidden="true"
+      >
         <g stroke="#0A74DA" strokeOpacity=".35" strokeWidth="1" fill="#0A74DA" fillOpacity=".5">
           {groups.map((g) => {
             const px = MAP_BOX.x + g.pin[0] * MAP_BOX.scale;
             const py = MAP_BOX.y + g.pin[1] * MAP_BOX.scale;
             const [cx, cy, cw] = g.card;
             const ax = Math.min(Math.max(px, cx), cx + cw);
-            const ay = Math.min(Math.max(py, cy), cy + lineHeight(g.fests.length));
+            const ay = Math.min(Math.max(py, cy), cy + cardHeight(g.fests.length));
             return (
               <g key={g.pref}>
                 <line x1={px} y1={py} x2={ax} y2={ay} />
@@ -30,26 +46,53 @@ export function FesMap() {
       </svg>
 
       <div
-        className="mapbox"
-        style={{
-          left: pct(MAP_BOX.x, STAGE.w),
-          top: pct(MAP_BOX.y, STAGE.h),
-          width: pct(MAP_BOX.w * MAP_BOX.scale, STAGE.w),
-          height: pct(MAP_BOX.h * MAP_BOX.scale, STAGE.h),
-        }}
+        className="relative mx-auto aspect-[452/532] w-full max-w-[560px] lg:absolute lg:top-(--y) lg:left-(--x) lg:aspect-auto lg:h-(--h) lg:w-(--w) lg:max-w-none"
+        style={mapBoxVars}
       >
-        <svg viewBox="0 0 452 532" role="img" aria-label="ロックフェスの開催地を示した日本地図。北海道は左上に配置">
+        <svg
+          className="absolute inset-0 size-full"
+          viewBox="0 0 452 532"
+          role="img"
+          aria-label="ロックフェスの開催地を示した日本地図。北海道は左上に配置"
+        >
           <defs>
             <linearGradient id="land" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0" stopColor="#FFFFFF" />
               <stop offset="1" stopColor="#F3F8FC" />
             </linearGradient>
           </defs>
-          <rect x="30" y="30" width="184" height="144" rx="14" fill="none" stroke="#0A74DA" strokeWidth="1" opacity=".25" />
-          <text x="32" y="22" fontFamily="Inter, sans-serif" fontSize="11" fontWeight="700" fill="#0A74DA" opacity=".6" letterSpacing="1">HOKKAIDO</text>
-          <g fill="url(#land)" stroke="rgba(10,116,218,.18)" strokeWidth="1.2" strokeLinejoin="round" style={{ filter: "drop-shadow(0 18px 28px rgba(10,74,140,.16))" }}>
-            {MAP_PATHS.map((d, i) => (
-              <path key={i} d={d} />
+          <rect
+            x="30"
+            y="30"
+            width="184"
+            height="144"
+            rx="14"
+            fill="none"
+            stroke="#0A74DA"
+            strokeWidth="1"
+            opacity=".25"
+          />
+          <text
+            x="32"
+            y="22"
+            fontFamily="Inter, sans-serif"
+            fontSize="11"
+            fontWeight="700"
+            fill="#0A74DA"
+            opacity=".6"
+            letterSpacing="1"
+          >
+            HOKKAIDO
+          </text>
+          <g
+            fill="url(#land)"
+            stroke="rgba(10,116,218,.18)"
+            strokeWidth="1.2"
+            strokeLinejoin="round"
+            style={{ filter: "drop-shadow(0 18px 28px rgba(10,74,140,.16))" }}
+          >
+            {MAP_PATHS.map((d) => (
+              <path key={d.slice(0, 24)} d={d} />
             ))}
           </g>
         </svg>
@@ -58,19 +101,31 @@ export function FesMap() {
         ))}
       </div>
 
-      <div className="cos">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-[repeat(auto-fill,minmax(220px,1fr))] sm:gap-2.5 lg:contents">
         {groups.map((g, i) => (
           <div
             key={g.pref}
-            className="co"
-            style={{ left: pct(g.card[0], STAGE.w), top: pct(g.card[1], STAGE.h), width: pct(g.card[2], STAGE.w), animationDelay: `${0.4 + i * 0.03}s` }}
+            className="animate-pop shadow-soft hover:shadow-lift flex flex-col gap-1 rounded-[14px] bg-white/92 px-3 py-2.5 transition-shadow sm:px-3.5 sm:py-3 lg:absolute lg:top-(--y) lg:left-(--x) lg:w-(--w) lg:gap-[0.2cqw] lg:rounded-[0.9cqw] lg:px-[0.8cqw] lg:pt-[0.55cqw] lg:pb-[0.65cqw]"
+            style={
+              {
+                "--x": pct(g.card[0], STAGE.w),
+                "--y": pct(g.card[1], STAGE.h),
+                "--w": pct(g.card[2], STAGE.w),
+                animationDelay: `${0.4 + i * 0.03}s`,
+              } as CSSProperties
+            }
           >
-            <span className="pf">
+            <span className="text-muted flex justify-between text-xs font-bold tracking-[0.06em] lg:text-[0.82cqw]">
               {g.pref}
-              <em>{g.fests.length}</em>
+              <em className="text-brand not-italic">{g.fests.length}</em>
             </span>
             {g.fests.map((f) => (
-              <Link key={f.slug} className="fn" href={`/fes/${f.slug}`} title={f.name}>
+              <Link
+                key={f.slug}
+                href={`/fes/${f.slug}`}
+                title={f.name}
+                className="font-en text-ink text-[13px] leading-[1.45] font-extrabold tracking-[-0.01em] no-underline sm:text-[15px] lg:truncate lg:text-[1.08cqw]"
+              >
                 {f.name}
               </Link>
             ))}
@@ -83,17 +138,35 @@ export function FesMap() {
 
 function PrefPin({ pref, fests, x, y, delay }: { pref: string; fests: Fest[]; x: number; y: number; delay: number }) {
   const multi = fests.length > 1;
-  const style = { left: `${((x / 452) * 100).toFixed(1)}%`, top: `${((y / 532) * 100).toFixed(1)}%`, animationDelay: `${delay}s` };
-  const dot = <span className="dot">{multi && <span className="n">{fests.length}</span>}</span>;
+  const style = {
+    left: `${((x / 452) * 100).toFixed(1)}%`,
+    top: `${((y / 532) * 100).toFixed(1)}%`,
+    animationDelay: `${delay}s`,
+  };
+  const size = multi
+    ? "size-5 lg:size-[1.6cqw] lg:min-h-[18px] lg:min-w-[18px]"
+    : "size-3.5 lg:size-[1.1cqw] lg:min-h-3 lg:min-w-3";
+  const dot = (
+    <span
+      className={`bg-accent shadow-pin after:animate-ring after:bg-accent/20 group-hover:bg-brand relative grid place-items-center rounded-full border-2 border-white transition-transform group-hover:scale-125 after:absolute after:-inset-[5px] after:-z-10 after:rounded-full after:content-[''] ${size}`}
+    >
+      {multi && (
+        <span className="font-en text-[10px] leading-none font-extrabold text-white lg:text-[max(10px,0.8cqw)]">
+          {fests.length}
+        </span>
+      )}
+    </span>
+  );
+  const cls = "group absolute -translate-x-1/2 -translate-y-1/2 animate-drop no-underline";
   if (!multi) {
     return (
-      <Link className="pin" href={`/fes/${fests[0].slug}`} style={style} title={`${pref}：${fests[0].name}`}>
+      <Link className={cls} href={`/fes/${fests[0].slug}`} style={style} title={`${pref}：${fests[0].name}`}>
         {dot}
       </Link>
     );
   }
   return (
-    <span className="pin multi" style={style} title={`${pref}：${fests.map((f) => f.name).join("、")}`}>
+    <span className={cls} style={style} title={`${pref}：${fests.map((f) => f.name).join("、")}`}>
       {dot}
     </span>
   );
