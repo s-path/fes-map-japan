@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import { FESTS, type Fest } from "@/data/fests";
 import { MAP_BOX, PREF_LAYOUT, STAGE } from "@/data/mapLayout";
 import { MAP_PATHS } from "@/data/mapPaths";
+import { PrefPinMenu } from "./PrefPinMenu";
 
 const pct = (v: number, total: number) => `${((v / total) * 100).toFixed(2)}%`;
 /** PCで並べるカードの高さ（ステージ座標）。リード線の終点を決めるのに使う */
@@ -166,8 +167,14 @@ function PrefPin({ pref, fests, x, y, delay }: { pref: string; fests: Fest[]; x:
     );
   }
   return (
-    <span className={cls} style={style} title={`${pref}：${fests.map((f) => f.name).join("、")}`}>
+    <PrefPinMenu
+      pref={pref}
+      items={fests.map((f) => ({ slug: f.slug, name: f.name, period: f.period }))}
+      style={style}
+      alignRight={x > 452 / 2}
+      className={cls}
+    >
       {dot}
-    </span>
+    </PrefPinMenu>
   );
 }
