@@ -9,7 +9,7 @@
   --color-brand: #0a74da;
   --color-lemon: #ffe94d;
   --color-accent: #e0226c;
-  --color-base: #f2f5f8;
+  --color-surface: #f2f5f8;
   --color-body: #5a6a7e;
   --color-ink: #2e3e52;
   --color-muted: #8796a8;
@@ -77,7 +77,7 @@
     scroll-behavior: smooth;
   }
   body {
-    @apply overflow-x-hidden bg-base font-jp text-body;
+    @apply overflow-x-hidden bg-surface font-jp text-body;
   }
   a {
     @apply transition-colors hover:text-accent;
