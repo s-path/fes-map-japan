@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { FESTS, type Fest } from "@/data/fests";
+import { FESTS, type Fest, shiftDay, toRuns } from "@/data/fests";
 
 type YM = { y: number; m: number }; // m は 1〜12
 
@@ -122,8 +122,9 @@ function Month({ ym, today }: { ym: YM; today: string | null }) {
               {fests
                 .filter((f) => f.dates.includes(cellKey))
                 .map((f) => {
-                  const first = f.dates[0] === cellKey;
-                  const last = f.dates[f.dates.length - 1] === cellKey;
+                  // 日程が途中で途切れるフェス（例：9/12・13と9/19〜21）は、まとまりごとに帯の端を丸める
+                  const first = !f.dates.includes(shiftDay(cellKey, -1));
+                  const last = !f.dates.includes(shiftDay(cellKey, 1));
                   const showName = first || dow === 0 || d === 1;
                   return (
                     <Link
@@ -143,8 +144,13 @@ function Month({ ym, today }: { ym: YM; today: string | null }) {
       <div className="border-line mt-3.5 flex flex-col border-t">
         {fests.length === 0 && <span className="text-muted px-1 py-3 text-sm">この月の掲載フェスはまだありません</span>}
         {fests.map((f) => {
-          const inMonth = f.dates.filter((d) => d.startsWith(prefix)).map((d) => Number(d.slice(8)));
-          const span = inMonth.length > 1 ? `${m}/${inMonth[0]}–${inMonth[inMonth.length - 1]}` : `${m}/${inMonth[0]}`;
+          const span = toRuns(f.dates.filter((d) => d.startsWith(prefix)))
+            .map((run) => {
+              const a = Number(run[0].slice(8));
+              const z = Number(run[run.length - 1].slice(8));
+              return run.length > 1 ? `${m}/${a}–${z}` : `${m}/${a}`;
+            })
+            .join("・");
           return (
             <Link
               key={f.slug}
