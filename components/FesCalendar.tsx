@@ -99,7 +99,7 @@ function Month({ ym, today }: { ym: YM; today: string | null }) {
       <div className="grid grid-cols-7">
         {cells.map((d, i) => {
           const cellKey = d === null ? `blank-${i}` : toKey(y, m, d);
-          if (d === null) return <div key={cellKey} className="border-base min-h-16 border-t sm:min-h-[84px]" />;
+          if (d === null) return <div key={cellKey} className="border-surface min-h-16 border-t sm:min-h-[84px]" />;
           const dow = i % 7;
           const isToday = today === cellKey;
           const numColor = isToday
@@ -149,7 +149,7 @@ function Month({ ym, today }: { ym: YM; today: string | null }) {
             <Link
               key={f.slug}
               href={`/fes/${f.slug}`}
-              className="border-base grid grid-cols-[10px_1fr] items-center gap-x-3 border-b px-1 py-3 no-underline sm:grid-cols-[10px_1fr_auto]"
+              className="border-surface grid grid-cols-[10px_1fr] items-center gap-x-3 border-b px-1 py-3 no-underline sm:grid-cols-[10px_1fr_auto]"
             >
               <span className={`size-2.5 rounded-full ${DOT_COLORS[colorIdx(f)]}`} />
               <span className="font-en text-ink text-[15px] font-extrabold">{f.name}</span>
