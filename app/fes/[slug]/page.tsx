@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Footer, Header } from "@/components/Header";
-import { FESTS, formatDates, getFest } from "@/data/fests";
+import { FESTS, formatDates, formatDatesByYear, getFest } from "@/data/fests";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -36,7 +36,18 @@ export default async function FestPage({ params }: Props) {
 
   const near = FESTS.filter((x) => x.region === f.region && x.slug !== f.slug).slice(0, 5);
   const facts = [
-    { label: "開催日", value: formatDates(f) },
+    {
+      label: "開催日",
+      // 2026年・2027年など複数年あるときは、新しい年から1行ずつ並べる
+      value:
+        f.dates.length === 0
+          ? formatDates(f)
+          : formatDatesByYear(f).map((line) => (
+              <span key={line} className="block">
+                {line}
+              </span>
+            )),
+    },
     { label: "会場", value: f.venue },
     { label: "形式", value: f.format },
     { label: "最終確認", value: "2026年12月" },

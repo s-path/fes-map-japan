@@ -102,7 +102,7 @@ export const FESTS: Fest[] = [
     venue: "みちのく公園北地区 エコキャンプみちのく",
     format: "野外・キャンプ",
     size: "大",
-    dates: range("2027-04-24", "2027-04-25"),
+    dates: [...range("2026-04-25", "2026-04-26"), ...range("2027-04-24", "2027-04-25")],
     url: "https://arabaki.com/",
   },
   {
@@ -197,8 +197,9 @@ export const FESTS: Fest[] = [
     venue: "GMOアリーナさいたま",
     format: "屋内",
     size: "大",
-    dates: range("2027-05-02", "2027-05-05"),
+    dates: [...range("2026-05-03", "2026-05-06"), ...range("2027-05-02", "2027-05-05")],
     url: "https://vivalarock.jp/",
+    note: "2026年は埼玉スタジアム2002周辺の野外で開催",
   },
   {
     slug: "rock-in-japan",
@@ -282,8 +283,9 @@ export const FESTS: Fest[] = [
     venue: "SGCホール有明",
     format: "屋内",
     size: "中",
-    dates: range("2027-01-09", "2027-01-10"),
+    dates: [...range("2026-01-04"), ...range("2027-01-09", "2027-01-10")],
     url: "https://rockinonsonic.com/",
+    note: "洋楽フェス。2026年は幕張メッセで1日開催",
   },
   {
     slug: "talking-rock",
@@ -539,18 +541,26 @@ export function toRuns(dates: string[]): string[][] {
   return runs;
 }
 
-/** 開催日を「2026年7月24日〜26日」「2026年9月12日〜13日、19日〜21日」の形にする */
+/** 開催日を年ごとに「2026年7月24日〜26日」「2026年9月12日〜13日、19日〜21日」の形にする（新しい年が先） */
+export function formatDatesByYear(f: Fest): string[] {
+  const years = [...new Set(f.dates.map((d) => d.slice(0, 4)))].sort().reverse();
+  return years.map((y) => {
+    let prevMonth = 0;
+    return toRuns(f.dates.filter((d) => d.startsWith(y)))
+      .map((run, i) => {
+        const [, m, d] = run[0].split("-").map(Number);
+        const [, lm, ld] = run[run.length - 1].split("-").map(Number);
+        const head = i === 0 ? `${y}年${m}月${d}日` : m === prevMonth ? `${d}日` : `${m}月${d}日`;
+        const tail = run.length === 1 ? "" : lm === m ? `〜${ld}日` : `〜${lm}月${ld}日`;
+        prevMonth = lm;
+        return head + tail;
+      })
+      .join("、");
+  });
+}
+
+/** 開催日を1行の文字列にする（複数年あるときは「／」でつなぐ） */
 export function formatDates(f: Fest): string {
   if (f.dates.length === 0) return `例年${f.period}（日程未発表）`;
-  let prevMonth = 0;
-  return toRuns(f.dates)
-    .map((run, i) => {
-      const [y, m, d] = run[0].split("-").map(Number);
-      const [, lm, ld] = run[run.length - 1].split("-").map(Number);
-      const head = i === 0 ? `${y}年${m}月${d}日` : m === prevMonth ? `${d}日` : `${m}月${d}日`;
-      const tail = run.length === 1 ? "" : lm === m ? `〜${ld}日` : `〜${lm}月${ld}日`;
-      prevMonth = lm;
-      return head + tail;
-    })
-    .join("、");
+  return formatDatesByYear(f).join(" ／ ");
 }
