@@ -30,7 +30,7 @@ export default function Home() {
         <div className="mx-auto mb-4 flex max-w-[1360px] flex-col items-start gap-3.5 text-left sm:gap-[18px]">
           <span className="animate-pop text-brand inline-flex items-center gap-2 rounded-full bg-white/70 py-1.5 pr-3.5 pl-2.5 text-[13px] font-extrabold tracking-[0.04em] backdrop-blur-md">
             <i className="bg-accent size-2 rounded-full" />
-            全国ロックフェスマップ 2027
+            全国ロックフェスマップ 2026-2027
           </span>
           <p className="m-0 max-w-[640px] text-sm leading-[1.9] font-medium sm:text-[17px]">
             地図から気になるフェスを選んでください。日程・会場・アクセス・宿まで、行くための情報をまとめました。
