@@ -98,7 +98,15 @@ export function FesMap() {
           </g>
         </svg>
         {groups.map((g, i) => (
-          <PrefPin key={g.pref} pref={g.pref} fests={g.fests} x={g.pin[0]} y={g.pin[1]} delay={0.2 + i * 0.03} />
+          <PrefPin
+            key={g.pref}
+            no={i + 1}
+            pref={g.pref}
+            fests={g.fests}
+            x={g.pin[0]}
+            y={g.pin[1]}
+            delay={0.2 + i * 0.03}
+          />
         ))}
       </div>
 
@@ -116,9 +124,10 @@ export function FesMap() {
               } as CSSProperties
             }
           >
-            <span className="text-muted flex justify-between text-xs font-bold tracking-[0.06em] lg:text-[0.82cqw]">
+            <span className="text-muted flex items-center gap-1.5 text-xs font-bold tracking-[0.06em] lg:gap-[0.4cqw] lg:text-[0.82cqw]">
+              <NoBadge no={i + 1} />
               {g.pref}
-              <em className="text-brand not-italic">{g.fests.length}</em>
+              <em className="text-brand ml-auto not-italic">{g.fests.length}フェス</em>
             </span>
             {g.fests.map((f) => (
               <Link
@@ -137,37 +146,60 @@ export function FesMap() {
   );
 }
 
-function PrefPin({ pref, fests, x, y, delay }: { pref: string; fests: Fest[]; x: number; y: number; delay: number }) {
+/** 地図のピンとカードで同じ番号を出し、どのピンがどのカードかを分かるようにする */
+function NoBadge({ no }: { no: number }) {
+  return (
+    <span className="bg-accent font-en grid size-[18px] shrink-0 place-items-center rounded-full text-[10px] leading-none font-extrabold tracking-normal text-white lg:size-[max(16px,1.3cqw)] lg:text-[max(9px,0.72cqw)]">
+      {no}
+    </span>
+  );
+}
+
+function PrefPin({
+  no,
+  pref,
+  fests,
+  x,
+  y,
+  delay,
+}: {
+  no: number;
+  pref: string;
+  fests: Fest[];
+  x: number;
+  y: number;
+  delay: number;
+}) {
   const multi = fests.length > 1;
   const style = {
     left: `${((x / 452) * 100).toFixed(1)}%`,
     top: `${((y / 532) * 100).toFixed(1)}%`,
     animationDelay: `${delay}s`,
   };
-  const size = multi
-    ? "size-5 lg:size-[1.6cqw] lg:min-h-[18px] lg:min-w-[18px]"
-    : "size-3.5 lg:size-[1.1cqw] lg:min-h-3 lg:min-w-3";
   const dot = (
-    <span
-      className={`bg-accent shadow-pin after:animate-ring after:bg-accent/20 group-hover:bg-brand relative grid place-items-center rounded-full border-2 border-white transition-transform group-hover:scale-125 after:absolute after:-inset-[5px] after:-z-10 after:rounded-full after:content-[''] ${size}`}
-    >
-      {multi && (
-        <span className="font-en text-[10px] leading-none font-extrabold text-white lg:text-[max(10px,0.8cqw)]">
-          {fests.length}
-        </span>
-      )}
+    <span className="bg-accent shadow-pin after:animate-ring after:bg-accent/20 group-hover:bg-brand relative grid size-5 place-items-center rounded-full border-2 border-white transition-transform group-hover:scale-125 after:absolute after:-inset-[5px] after:-z-10 after:rounded-full after:content-[''] lg:size-[1.6cqw] lg:min-h-[18px] lg:min-w-[18px]">
+      <span className="font-en text-[10px] leading-none font-extrabold text-white lg:text-[max(10px,0.8cqw)]">
+        {no}
+      </span>
     </span>
   );
   const cls = "group absolute -translate-x-1/2 -translate-y-1/2 animate-drop no-underline";
   if (!multi) {
     return (
-      <Link className={cls} href={`/fes/${fests[0].slug}`} style={style} title={`${pref}：${fests[0].name}`}>
+      <Link
+        className={cls}
+        href={`/fes/${fests[0].slug}`}
+        style={style}
+        title={`${no}. ${pref}：${fests[0].name}`}
+        aria-label={`${no}. ${pref}：${fests[0].name}`}
+      >
         {dot}
       </Link>
     );
   }
   return (
     <PrefPinMenu
+      no={no}
       pref={pref}
       items={fests.map((f) => ({ slug: f.slug, name: f.name, period: f.period }))}
       style={style}
