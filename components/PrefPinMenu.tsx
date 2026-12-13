@@ -10,6 +10,7 @@ type Item = { slug: string; name: string; period: string };
  * 外側をクリックするか Esc キーで閉じる。
  */
 export function PrefPinMenu({
+  no,
   pref,
   items,
   style,
@@ -17,6 +18,7 @@ export function PrefPinMenu({
   className,
   children,
 }: {
+  no: number;
   pref: string;
   items: Item[];
   style: CSSProperties;
@@ -52,7 +54,7 @@ export function PrefPinMenu({
         className="group block cursor-pointer rounded-full"
         aria-expanded={open}
         aria-controls={menuId}
-        aria-label={`${pref}のフェス一覧（${items.length}件）を開く`}
+        aria-label={`${no}. ${pref}のフェス一覧（${items.length}件）を開く`}
         onClick={() => setOpen((v) => !v)}
       >
         {children}
@@ -63,7 +65,7 @@ export function PrefPinMenu({
           className={`animate-pop shadow-lift absolute bottom-full mb-3 w-60 rounded-2xl bg-white p-3 text-left [animation-duration:.2s] ${alignRight ? "right-0" : "left-0"}`}
         >
           <p className="text-muted m-0 mb-1.5 flex justify-between px-1 text-xs font-bold tracking-[0.06em]">
-            {pref}
+            {no}. {pref}
             <span className="text-brand">{items.length}フェス</span>
           </p>
           <ul className="m-0 flex list-none flex-col p-0">
