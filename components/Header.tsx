@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { affiliatePrograms } from "@/lib/affiliate";
 import { enFont } from "@/lib/fonts";
+import { LogoMark } from "./Logo";
 
 const NAV = [
   { href: "/#map", label: "地図でさがす" },
@@ -40,20 +41,7 @@ export function Header() {
   return (
     <header className="border-line bg-surface flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3 sm:gap-4 sm:px-10 sm:py-[18px]">
       <Link href="/" className="text-body flex items-center gap-2.5 no-underline">
-        <svg
-          width="34"
-          height="34"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="#E0226C"
-          strokeWidth="2.8"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M12 22s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12z" />
-          <circle cx="12" cy="10" r="2.5" />
-        </svg>
+        <LogoMark size={34} />
         <span className="font-display text-xl tracking-tight sm:text-[22px]">FES MAP JAPAN</span>
       </Link>
       <nav className="flex flex-wrap gap-x-3.5 gap-y-1.5 text-[13px] font-black sm:gap-7 sm:text-[15px]">
@@ -81,7 +69,10 @@ export function Ticker() {
 export function Footer() {
   return (
     <footer className="bg-brand mt-18 flex flex-wrap items-center justify-between gap-3 px-4 py-7 text-white sm:px-10 sm:py-8">
-      <span className="font-display text-lemon text-xl tracking-tight sm:text-[22px]">FES MAP JAPAN</span>
+      <span className="flex items-center gap-2">
+        <LogoMark size={30} tile={false} />
+        <span className="font-display text-lemon text-xl tracking-tight sm:text-[22px]">FES MAP JAPAN</span>
+      </span>
       <div className="flex flex-col gap-1.5 text-[13px] opacity-90 sm:items-end">
         <p className="m-0">
           掲載情報は各フェスの公式サイトで確認しています。最新情報は必ず公式サイトでご確認ください。
