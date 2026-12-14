@@ -3,7 +3,9 @@ import { FesCalendar } from "@/components/FesCalendar";
 import { FesFinder, type FinderItem } from "@/components/FesFinder";
 import { FesMap } from "@/components/FesMap";
 import { Footer, Header, SectionHead, Ticker } from "@/components/Header";
-import { BIG_FEST_SLUGS, FESTS, type Fest, formatDatesByYear, getFest, REGIONS } from "@/data/fests";
+import { NextDateShort } from "@/components/NextDate";
+import { BIG_FEST_SLUGS, FESTS, type Fest, getFest, REGIONS } from "@/data/fests";
+import { todayJst } from "@/lib/date";
 
 const SHORT: Record<string, string> = {
   "fuji-rock": "FUJI ROCK",
@@ -30,7 +32,8 @@ function finderItems(): FinderItem[] {
       format: f.format,
       size: f.size,
       months: [...new Set(f.dates.map((x) => Number(x.slice(5, 7))))],
-      dates: formatDatesByYear(f)[0] ?? `例年${f.period}`,
+      allDates: f.dates,
+      period: f.period,
       order: m * 31 + d,
     };
   });
@@ -40,6 +43,7 @@ const SECTION = "mx-auto max-w-[1280px] px-4 pt-10 pb-4 sm:px-10 sm:pt-18 sm:pb-
 
 export default function Home() {
   const big = BIG_FEST_SLUGS.map((s) => getFest(s)).filter((f): f is Fest => Boolean(f));
+  const today = todayJst();
 
   return (
     <>
@@ -81,7 +85,7 @@ export default function Home() {
 
       <section id="search" className={SECTION}>
         <SectionHead en="SEARCH" jp="条件でさがす" />
-        <FesFinder items={finderItems()} regions={REGIONS} />
+        <FesFinder items={finderItems()} regions={REGIONS} today={today} />
       </section>
 
       <section id="big" className={SECTION}>
@@ -106,6 +110,9 @@ export default function Home() {
                 <span className="text-sm">
                   {f.pref}・{f.venue}
                 </span>
+                <span className="text-ink text-sm font-bold">
+                  <NextDateShort dates={f.dates} period={f.period} today={today} countdown />
+                </span>
               </div>
             </Link>
           ))}
@@ -129,7 +136,9 @@ export default function Home() {
                       <Link href={`/fes/${f.slug}`} className="text-ink text-sm font-bold no-underline">
                         {f.name}
                       </Link>
-                      <small className="text-muted ml-1.5 text-xs">{f.period}</small>
+                      <small className="text-muted ml-1.5 text-xs">
+                        <NextDateShort dates={f.dates} period={f.period} today={today} compact />
+                      </small>
                     </li>
                   ))}
                 </ul>
