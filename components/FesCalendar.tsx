@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { FESTS, type Fest, shiftDay, toRuns } from "@/data/fests";
+import { enFont } from "@/lib/fonts";
 
 type YM = { y: number; m: number }; // m は 1〜12
 
@@ -195,7 +196,7 @@ function Month({ ym, today }: { ym: YM; today: string | null }) {
               className="border-surface grid grid-cols-[10px_1fr] items-center gap-x-3 border-b px-1 py-3 no-underline sm:grid-cols-[10px_1fr_auto]"
             >
               <span className={`size-2.5 rounded-full ${DOT_COLORS[colorIdx(f)]}`} />
-              <span className="font-en text-ink text-[15px] font-extrabold">{f.name}</span>
+              <span className={`${enFont(f.name)} text-ink text-[15px] font-extrabold`}>{f.name}</span>
               <span className="text-muted col-start-2 text-[13px] sm:col-start-auto">
                 {span}・{f.venue}
               </span>

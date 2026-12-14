@@ -10,6 +10,7 @@ import { FESTS, type Fest, getFest } from "@/data/fests";
 import { guidesForFest } from "@/data/guides";
 import { latestLineup, lineupArtists } from "@/data/lineups";
 import { todayJst } from "@/lib/date";
+import { enFont } from "@/lib/fonts";
 import { breadcrumbJsonLd, festEventsJsonLd, toJsonLd } from "@/lib/jsonld";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -99,7 +100,9 @@ export default async function FestPage({ params }: Props) {
             ))}
             <CountdownBadge dates={f.dates} today={today} />
           </div>
-          <h1 className="animate-pop font-en m-0 mb-3.5 text-[32px] leading-[1.1] font-black tracking-tight sm:text-[52px]">
+          <h1
+            className={`animate-pop ${enFont(f.name)} m-0 mb-3.5 text-[32px] leading-[1.1] font-black tracking-tight sm:text-[52px]`}
+          >
             {f.name}
           </h1>
           <p className="m-0 mb-[22px] max-w-[560px] text-base leading-[1.8]">

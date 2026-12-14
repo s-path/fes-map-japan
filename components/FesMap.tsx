@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import { FESTS, type Fest } from "@/data/fests";
 import { MAP_BOX, PREF_LAYOUT, STAGE } from "@/data/mapLayout";
 import { MAP_PATHS } from "@/data/mapPaths";
+import { enFont } from "@/lib/fonts";
 import { PrefPinMenu } from "./PrefPinMenu";
 
 const pct = (v: number, total: number) => `${((v / total) * 100).toFixed(2)}%`;
@@ -73,16 +74,7 @@ export function FesMap() {
             strokeWidth="1"
             opacity=".25"
           />
-          <text
-            x="32"
-            y="22"
-            fontFamily="Inter, sans-serif"
-            fontSize="11"
-            fontWeight="700"
-            fill="#0A74DA"
-            opacity=".6"
-            letterSpacing="1"
-          >
+          <text x="32" y="22" className="font-display" fontSize="11" fill="#0A74DA" opacity=".6" letterSpacing="1">
             HOKKAIDO
           </text>
           <g
@@ -134,7 +126,7 @@ export function FesMap() {
                 key={f.slug}
                 href={`/fes/${f.slug}`}
                 title={f.name}
-                className="font-en text-ink text-[13px] leading-[1.45] font-extrabold tracking-[-0.01em] no-underline sm:text-[15px] lg:truncate lg:text-[1.08cqw]"
+                className={`${enFont(f.name)} text-ink text-[13px] leading-[1.45] font-extrabold tracking-[-0.01em] no-underline sm:text-[15px] lg:truncate lg:text-[1.08cqw]`}
               >
                 {f.name}
               </Link>
