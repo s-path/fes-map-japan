@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { FesCalendar } from "@/components/FesCalendar";
+import { FesFinder, type FinderItem } from "@/components/FesFinder";
 import { FesMap } from "@/components/FesMap";
 import { Footer, Header, SectionHead, Ticker } from "@/components/Header";
-import { BIG_FEST_SLUGS, FESTS, type Fest, getFest, REGIONS } from "@/data/fests";
+import { BIG_FEST_SLUGS, FESTS, type Fest, formatDatesByYear, getFest, REGIONS } from "@/data/fests";
 
 const SHORT: Record<string, string> = {
   "fuji-rock": "FUJI ROCK",
@@ -14,6 +15,26 @@ const SHORT: Record<string, string> = {
   "viva-la-rock": "VIVA LA ROCK",
   "monster-bash": "MONSTER baSH",
 };
+
+/** 絞り込み用のデータ（月は日程が分かっている全ての年の開催月） */
+function finderItems(): FinderItem[] {
+  return FESTS.map((f) => {
+    const latest = f.dates.length ? f.dates.toSorted().at(-1)?.slice(0, 4) : undefined;
+    const first = f.dates.filter((d) => d.startsWith(latest ?? "")).toSorted()[0];
+    const [, m = 12, d = 31] = first ? first.split("-").map(Number) : [];
+    return {
+      slug: f.slug,
+      name: f.name,
+      pref: f.pref,
+      region: f.region,
+      format: f.format,
+      size: f.size,
+      months: [...new Set(f.dates.map((x) => Number(x.slice(5, 7))))],
+      dates: formatDatesByYear(f)[0] ?? `例年${f.period}`,
+      order: m * 31 + d,
+    };
+  });
+}
 
 const SECTION = "mx-auto max-w-[1280px] px-4 pt-10 pb-4 sm:px-10 sm:pt-18 sm:pb-6";
 
@@ -56,6 +77,11 @@ export default function Home() {
       <section id="calendar" className={SECTION}>
         <SectionHead en="CALENDAR" jp="開催カレンダー" />
         <FesCalendar />
+      </section>
+
+      <section id="search" className={SECTION}>
+        <SectionHead en="SEARCH" jp="条件でさがす" />
+        <FesFinder items={finderItems()} regions={REGIONS} />
       </section>
 
       <section id="big" className={SECTION}>
