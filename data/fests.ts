@@ -238,7 +238,7 @@ export const FESTS: Fest[] = [
     venue: "幕張メッセ",
     format: "屋内",
     size: "大",
-    dates: range("2026-12-26", "2026-12-31"),
+    dates: [...range("2026-12-26", "2026-12-27"), ...range("2026-12-29", "2026-12-31")],
     url: "https://countdownjapan.jp/",
   },
   {
@@ -549,22 +549,93 @@ export function toRuns(dates: string[]): string[][] {
   return runs;
 }
 
+const DOW = ["日", "月", "火", "水", "木", "金", "土"];
+const dowOf = (date: string) => DOW[new Date(`${date}T00:00:00Z`).getUTCDay()];
+
+/** date から見て target が何日後か（同じ日なら 0） */
+export function daysBetween(date: string, target: string): number {
+  return Math.round((Date.parse(`${target}T00:00:00Z`) - Date.parse(`${date}T00:00:00Z`)) / 86400000);
+}
+
+/**
+ * ある年の開催日を「2026年7月24日〜26日」「2026年9月12日〜13日、19日〜21日」の形にする。
+ * withDow を付けると「2027年7月17日（土）〜18日（日）」のように曜日も入れる
+ */
+export function formatYearDates(dates: string[], y: string, withDow = false): string {
+  const w = (date: string) => (withDow ? `（${dowOf(date)}）` : "");
+  let prevMonth = 0;
+  return toRuns(dates.filter((d) => d.startsWith(y)))
+    .map((run, i) => {
+      const first = run[0];
+      const last = run[run.length - 1];
+      const [, m, d] = first.split("-").map(Number);
+      const [, lm, ld] = last.split("-").map(Number);
+      const head = (i === 0 ? `${y}年${m}月${d}日` : m === prevMonth ? `${d}日` : `${m}月${d}日`) + w(first);
+      const tail = run.length === 1 ? "" : `〜${lm === m ? "" : `${lm}月`}${ld}日${w(last)}`;
+      prevMonth = lm;
+      return head + tail;
+    })
+    .join("、");
+}
+
 /** 開催日を年ごとに「2026年7月24日〜26日」「2026年9月12日〜13日、19日〜21日」の形にする（新しい年が先） */
 export function formatDatesByYear(f: Fest): string[] {
   const years = [...new Set(f.dates.map((d) => d.slice(0, 4)))].sort().reverse();
-  return years.map((y) => {
-    let prevMonth = 0;
-    return toRuns(f.dates.filter((d) => d.startsWith(y)))
-      .map((run, i) => {
-        const [, m, d] = run[0].split("-").map(Number);
-        const [, lm, ld] = run[run.length - 1].split("-").map(Number);
-        const head = i === 0 ? `${y}年${m}月${d}日` : m === prevMonth ? `${d}日` : `${m}月${d}日`;
-        const tail = run.length === 1 ? "" : lm === m ? `〜${ld}日` : `〜${lm}月${ld}日`;
-        prevMonth = lm;
-        return head + tail;
-      })
-      .join("、");
-  });
+  return years.map((y) => formatYearDates(f.dates, y));
+}
+
+/** 開催日を「2027/7/17–18」「2027/7/3–4・10–11」の短い形にする（カードや一覧用） */
+export function formatShortDates(dates: string[]): string {
+  let prevMonth = 0;
+  return toRuns(dates)
+    .map((run, i) => {
+      const [y, m, d] = run[0].split("-").map(Number);
+      const [, lm, ld] = run[run.length - 1].split("-").map(Number);
+      const head = i === 0 ? `${y}/${m}/${d}` : m === prevMonth ? `${d}` : `${m}/${d}`;
+      const tail = run.length === 1 ? "" : `–${lm === m ? "" : `${lm}/`}${ld}`;
+      prevMonth = lm;
+      return head + tail;
+    })
+    .join("・");
+}
+
+/**
+ * 今日から見た「次回」の開催。
+ * 今日以降の開催日がある年をまるごと次回とする（2週末に分かれるフェスの1週目が終わっていても、その年が次回）。
+ * 今日以降の日程がなければ未発表（tba）。
+ */
+export type NextEdition =
+  | {
+      status: "scheduled";
+      year: string;
+      /** 次回の年の開催日すべて */
+      dates: string[];
+      /** 次に来る開催日まであと何日か（開催日当日は 0） */
+      daysUntil: number;
+    }
+  | { status: "tba" };
+
+export function nextEdition(dates: string[], today: string): NextEdition {
+  const next = dates.filter((d) => d >= today).sort()[0];
+  if (!next) return { status: "tba" };
+  const year = next.slice(0, 4);
+  return {
+    status: "scheduled",
+    year,
+    dates: dates.filter((d) => d.startsWith(year)).sort(),
+    daysUntil: daysBetween(today, next),
+  };
+}
+
+/** 「本日開催」「あと12日」 */
+export function countdownLabel(daysUntil: number): string {
+  return daysUntil === 0 ? "本日開催" : `あと${daysUntil}日`;
+}
+
+/** 今日より前に終わった年（新しい年が先） */
+export function pastYears(dates: string[], today: string): string[] {
+  const years = [...new Set(dates.map((d) => d.slice(0, 4)))].sort().reverse();
+  return years.filter((y) => dates.filter((d) => d.startsWith(y)).every((d) => d < today));
 }
 
 /** 開催日を1行の文字列にする（複数年あるときは「／」でつなぐ） */

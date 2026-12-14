@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { formatYearDates, nextEdition } from "@/data/fests";
+import { useToday } from "./NextDate";
 
 export type FinderItem = {
   slug: string;
@@ -11,8 +13,11 @@ export type FinderItem = {
   format: string;
   size: "大" | "中" | "小";
   months: number[];
-  dates: string;
-  /** 並び順（1月1日からの日数。日程が分かっている最新の年で計算） */
+  /** 分かっている開催日すべて（YYYY-MM-DD） */
+  allDates: string[];
+  /** 例年の開催時期（「7月中旬」） */
+  period: string;
+  /** 次回が未発表のときの並び順（1月1日からの日数。日程が分かっている最新の年で計算） */
   order: number;
 };
 
@@ -58,16 +63,32 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 }
 
 /** 月・形式・地方・規模でフェスを絞り込む。条件は同じ行の中では「どれか」、行どうしは「すべて」で絞る */
-export function FesFinder({ items, regions }: { items: FinderItem[]; regions: string[] }) {
+export function FesFinder({
+  items,
+  regions,
+  today: initial,
+}: {
+  items: FinderItem[];
+  regions: string[];
+  today: string;
+}) {
+  const today = useToday(initial);
   const [months, setMonths] = useState<number[]>([]);
   const [styles, setStyles] = useState<Style[]>([]);
   const [areas, setAreas] = useState<string[]>([]);
   const [sizes, setSizes] = useState<FinderItem["size"][]>([]);
   const [showAll, setShowAll] = useState(false);
 
+  // 次回の日程が決まっているフェスを開催が近い順に、その後に未発表のフェスを例年の時期順に並べる
   const result = useMemo(
     () =>
       items
+        .map((f) => {
+          const n = nextEdition(f.allDates, today);
+          return n.status === "scheduled"
+            ? { ...f, next: n.dates[0], dates: `次回 ${formatYearDates(n.dates, n.year)}` }
+            : { ...f, next: "", dates: `次回未発表（例年${f.period}）` };
+        })
         .filter(
           (f) =>
             (months.length === 0 || f.months.some((m) => months.includes(m))) &&
@@ -75,8 +96,10 @@ export function FesFinder({ items, regions }: { items: FinderItem[]; regions: st
             (areas.length === 0 || areas.includes(f.region)) &&
             (sizes.length === 0 || sizes.includes(f.size)),
         )
-        .sort((a, b) => a.order - b.order),
-    [items, months, styles, areas, sizes],
+        .sort((a, b) =>
+          a.next && b.next ? a.next.localeCompare(b.next) : a.next ? -1 : b.next ? 1 : a.order - b.order,
+        ),
+    [items, months, styles, areas, sizes, today],
   );
   const filtered = months.length + styles.length + areas.length + sizes.length > 0;
 
