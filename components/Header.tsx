@@ -1,11 +1,12 @@
 import Link from "next/link";
-import { hotelsEnabled } from "@/lib/hotels";
+import { affiliatePrograms } from "@/lib/affiliate";
 
 const NAV = [
   { href: "/#map", label: "地図でさがす" },
   { href: "/#calendar", label: "カレンダー" },
   { href: "/#big", label: "大型フェス" },
   { href: "/#area", label: "地方でさがす" },
+  { href: "/guide", label: "準備ガイド" },
 ];
 
 const TICKER =
@@ -61,7 +62,9 @@ export function Footer() {
         <p className="m-0">
           掲載情報は各フェスの公式サイトで確認しています。最新情報は必ず公式サイトでご確認ください。
         </p>
-        {hotelsEnabled() && <p className="m-0">当サイトはアフィリエイト広告（楽天アフィリエイト）を利用しています。</p>}
+        {affiliatePrograms().length > 0 && (
+          <p className="m-0">当サイトはアフィリエイト広告（{affiliatePrograms().join("・")}）を利用しています。</p>
+        )}
         <Link href="/privacy" className="text-white underline underline-offset-2">
           プライバシーポリシー
         </Link>

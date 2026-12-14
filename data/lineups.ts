@@ -138,6 +138,23 @@ export const LINEUPS: Record<string, Lineup[]> = {
   ],
   arabaki: [
     {
+      year: 2027,
+      days: [
+        {
+          artists: [
+            "浅井健一",
+            "ACIDMAN 30TH ANNIVERSARY",
+            "10-FEET x G-FREAK FACTORY",
+            "04 Limited Sazabys",
+            "THE BACK HORN",
+            "森山直太朗",
+            "ヤバイTシャツ屋さん",
+          ],
+        },
+      ],
+      source: "https://l-tike.com/concert/arabakirockfest/",
+    },
+    {
       year: 2026,
       days: [
         {
@@ -193,6 +210,15 @@ export const LINEUPS: Record<string, Lineup[]> = {
     },
   ],
   "viva-la-rock": [
+    {
+      year: 2027,
+      days: [
+        {
+          artists: ["キタニタツヤ", "10-FEET", "coldrain", "ヤバイTシャツ屋さん", "WurtS", "imase", "礼賛"],
+        },
+      ],
+      source: "https://skream.jp/news/2026/12/viva_la_rock_2027_1st_lineup.php",
+    },
     {
       year: 2026,
       days: [
