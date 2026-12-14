@@ -4,7 +4,8 @@ import { notFound } from "next/navigation";
 import { Footer, Header } from "@/components/Header";
 import { NearbyHotels } from "@/components/NearbyHotels";
 import { ACCESS, mapSearchUrl } from "@/data/access";
-import { FESTS, formatDates, formatDatesByYear, getFest } from "@/data/fests";
+import { FESTS, type Fest, formatDates, formatDatesByYear, getFest } from "@/data/fests";
+import { breadcrumbJsonLd, festEventsJsonLd, toJsonLd } from "@/lib/jsonld";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -21,13 +22,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const f = getFest(slug);
   if (!f) return {};
   const title = `${f.name}（${f.pref}）の日程・会場`;
-  const description = `${f.name}は例年${f.period}に${f.pref}の${f.venue}で開催されるロックフェスです。日程・会場・形式をまとめています。`;
+  const description = festDescription(f);
   return {
     title,
     description,
     alternates: { canonical: `/fes/${f.slug}` },
     openGraph: { type: "article", url: `/fes/${f.slug}`, title, description },
   };
+}
+
+function festDescription(f: Fest) {
+  return `${f.name}は例年${f.period}に${f.pref}の${f.venue}で開催されるロックフェスです。日程・会場・アクセス・周辺の宿をまとめています。`;
 }
 
 const WRAP = "mx-auto max-w-[1280px] px-4 sm:px-10";
@@ -62,6 +67,13 @@ export default async function FestPage({ params }: Props) {
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        // biome-ignore lint/security/noDangerouslySetInnerHtml: 自前のデータから作る構造化データ（< はエスケープ済み）
+        dangerouslySetInnerHTML={{
+          __html: toJsonLd([...festEventsJsonLd(f, festDescription(f)), breadcrumbJsonLd(f)]),
+        }}
+      />
       <Header />
       <nav className={`${WRAP} pt-5 text-[13px]`} aria-label="パンくず">
         <Link href="/" className="no-underline">
