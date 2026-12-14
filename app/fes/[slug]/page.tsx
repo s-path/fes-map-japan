@@ -6,6 +6,7 @@ import { LineupBox } from "@/components/LineupBox";
 import { NearbyHotels } from "@/components/NearbyHotels";
 import { ACCESS, mapSearchUrl } from "@/data/access";
 import { FESTS, type Fest, formatDates, formatDatesByYear, getFest } from "@/data/fests";
+import { guidesForFest } from "@/data/guides";
 import { latestLineup, lineupArtists } from "@/data/lineups";
 import { breadcrumbJsonLd, festEventsJsonLd, toJsonLd } from "@/lib/jsonld";
 
@@ -51,6 +52,7 @@ export default async function FestPage({ params }: Props) {
   if (!f) notFound();
 
   const access = ACCESS[f.slug];
+  const guides = guidesForFest(f.slug, f.format);
   const near = FESTS.filter((x) => x.region === f.region && x.slug !== f.slug).slice(0, 5);
   const facts = [
     {
@@ -169,20 +171,36 @@ export default async function FestPage({ params }: Props) {
           </div>
           <NearbyHotels fest={f} />
         </div>
-        <aside className={BOX}>
-          <h2 className="text-ink m-0 mb-3 text-lg font-black">{f.region}のほかのフェス</h2>
-          <ul className="m-0 flex list-none flex-col gap-2.5 p-0">
-            {near.map((x) => (
-              <li key={x.slug}>
-                <Link href={`/fes/${x.slug}`} className="text-ink font-bold no-underline">
-                  {x.name}
-                  <small className="text-muted block text-xs font-medium">
-                    {x.pref}・{x.period}
-                  </small>
-                </Link>
-              </li>
-            ))}
-          </ul>
+        <aside className="flex flex-col gap-5">
+          {guides.length > 0 && (
+            <div className={BOX}>
+              <h2 className="text-ink m-0 mb-3 text-lg font-black">準備ガイド</h2>
+              <ul className="m-0 flex list-none flex-col gap-2.5 p-0">
+                {guides.map((g) => (
+                  <li key={g.slug}>
+                    <Link href={`/guide/${g.slug}`} className="text-brand text-[15px] font-bold">
+                      {g.title}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          <div className={BOX}>
+            <h2 className="text-ink m-0 mb-3 text-lg font-black">{f.region}のほかのフェス</h2>
+            <ul className="m-0 flex list-none flex-col gap-2.5 p-0">
+              {near.map((x) => (
+                <li key={x.slug}>
+                  <Link href={`/fes/${x.slug}`} className="text-ink font-bold no-underline">
+                    {x.name}
+                    <small className="text-muted block text-xs font-medium">
+                      {x.pref}・{x.period}
+                    </small>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
         </aside>
       </div>
 

@@ -195,7 +195,7 @@ export const FESTS: Fest[] = [
     region: "関東",
     period: "5月（GW）",
     venue: "GMOアリーナさいたま",
-    format: "屋内",
+    format: "野外（2026年）",
     size: "大",
     dates: [...range("2026-05-03", "2026-05-06"), ...range("2027-05-02", "2027-05-05")],
     url: "https://vivalarock.jp/",
