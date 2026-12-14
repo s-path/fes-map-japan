@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Footer, Header } from "@/components/Header";
+import { LineupBox } from "@/components/LineupBox";
 import { NearbyHotels } from "@/components/NearbyHotels";
 import { ACCESS, mapSearchUrl } from "@/data/access";
 import { FESTS, type Fest, formatDates, formatDatesByYear, getFest } from "@/data/fests";
+import { latestLineup, lineupArtists } from "@/data/lineups";
 import { breadcrumbJsonLd, festEventsJsonLd, toJsonLd } from "@/lib/jsonld";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -32,7 +34,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 function festDescription(f: Fest) {
-  return `${f.name}は例年${f.period}に${f.pref}の${f.venue}で開催されるロックフェスです。日程・会場・アクセス・周辺の宿をまとめています。`;
+  const l = latestLineup(f.slug);
+  const who = l ? `${l.year}年は${lineupArtists(l).slice(0, 3).join("、")}らが出演。` : "";
+  const what = l ? "日程・出演者・会場・アクセス・周辺の宿" : "日程・会場・アクセス・周辺の宿";
+  return `${f.name}は例年${f.period}に${f.pref}の${f.venue}で開催されるロックフェスです。${who}${what}をまとめています。`;
 }
 
 const WRAP = "mx-auto max-w-[1280px] px-4 sm:px-10";
@@ -126,6 +131,7 @@ export default async function FestPage({ params }: Props) {
 
       <div className={`${WRAP} mt-6 grid grid-cols-1 items-start gap-5 lg:grid-cols-[2fr_1fr]`}>
         <div className="flex flex-col gap-5">
+          <LineupBox fest={f} />
           <div className={BOX}>
             <h2 className="text-ink m-0 mb-3 text-lg font-black">アクセス</h2>
             <p className="text-muted m-0 mb-3 text-[13px]">
