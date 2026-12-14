@@ -1,6 +1,7 @@
 // 構造化データ（JSON-LD）。Google にフェスの日程・会場を伝え、検索結果のイベント欄に出やすくする。
 
 import { type Fest, toRuns } from "@/data/fests";
+import { LINEUPS } from "@/data/lineups";
 import { SITE_NAME, SITE_URL } from "./site";
 
 const PREF_FULL: Record<string, string> = { 北海道: "北海道", 東京: "東京都", 京都: "京都府", 大阪: "大阪府" };
@@ -9,24 +10,32 @@ const prefName = (p: string) => PREF_FULL[p] ?? `${p}県`;
 /** 連続する開催日ごとに1つのイベントにする（例：ROCK IN JAPAN の2週末は2件） */
 export function festEventsJsonLd(f: Fest, description: string) {
   const url = `${SITE_URL}/fes/${f.slug}`;
-  return toRuns(f.dates).map((run) => ({
-    "@context": "https://schema.org",
-    "@type": "MusicEvent",
-    name: `${f.name} ${run[0].slice(0, 4)}`,
-    startDate: run[0],
-    endDate: run[run.length - 1],
-    eventStatus: "https://schema.org/EventScheduled",
-    eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
-    location: {
-      "@type": "Place",
-      name: f.venue,
-      address: { "@type": "PostalAddress", addressRegion: prefName(f.pref), addressCountry: "JP" },
-    },
-    image: [`${url}/opengraph-image`],
-    description,
-    url,
-    ...(f.url ? { sameAs: f.url } : {}),
-  }));
+  return toRuns(f.dates).map((run) => {
+    // その開催期間の出演者（出演日がわかるものはその日のぶん、わからないものはその年のぶん）
+    const lineup = LINEUPS[f.slug]?.find((l) => String(l.year) === run[0].slice(0, 4));
+    const names = [
+      ...new Set(lineup?.days.filter((d) => !d.day || run.includes(d.day)).flatMap((d) => d.artists) ?? []),
+    ];
+    return {
+      "@context": "https://schema.org",
+      "@type": "MusicEvent",
+      name: `${f.name} ${run[0].slice(0, 4)}`,
+      startDate: run[0],
+      endDate: run[run.length - 1],
+      eventStatus: "https://schema.org/EventScheduled",
+      eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+      location: {
+        "@type": "Place",
+        name: f.venue,
+        address: { "@type": "PostalAddress", addressRegion: prefName(f.pref), addressCountry: "JP" },
+      },
+      image: [`${url}/opengraph-image`],
+      description,
+      url,
+      ...(f.url ? { sameAs: f.url } : {}),
+      ...(names.length > 0 ? { performer: names.map((name) => ({ "@type": "PerformingGroup", name })) } : {}),
+    };
+  });
 }
 
 export function breadcrumbJsonLd(f: Fest) {
