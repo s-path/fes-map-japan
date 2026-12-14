@@ -20,9 +20,7 @@ export default function GuideIndex() {
       <Header />
       <main className="mx-auto flex max-w-[880px] flex-col gap-6 px-4 pt-10 sm:px-10">
         <div className="flex flex-col gap-2">
-          <span className="font-en text-brand text-[44px] leading-none font-black tracking-tight sm:text-6xl">
-            GUIDE
-          </span>
+          <span className="font-display text-brand text-[44px] leading-none tracking-tight sm:text-6xl">GUIDE</span>
           <h1 className="text-ink m-0 text-2xl font-black sm:text-3xl">フェスの準備ガイド</h1>
           <p className="m-0 text-[15px] leading-[1.8]">
             持ち物・服装・雨対策など、フェスに行く前に知っておきたいことをまとめました。

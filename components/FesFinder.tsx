@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { formatYearDates, nextEdition } from "@/data/fests";
+import { enFont } from "@/lib/fonts";
 import { useToday } from "./NextDate";
 
 export type FinderItem = {
@@ -171,7 +172,7 @@ export function FesFinder({
                   {f.region === f.pref ? f.pref : `${f.region}・${f.pref}`}
                   <span className="bg-surface text-body rounded-full px-2 py-0.5 text-[11px]">{f.format}</span>
                 </span>
-                <span className="font-en text-ink text-[15px] leading-snug font-extrabold">{f.name}</span>
+                <span className={`${enFont(f.name)} text-ink text-[15px] leading-snug font-extrabold`}>{f.name}</span>
                 <span className="text-body text-[13px]">{f.dates}</span>
               </Link>
             </li>

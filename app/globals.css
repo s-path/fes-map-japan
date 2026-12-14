@@ -22,6 +22,8 @@
   /* フォント（next/font の変数を使う） */
   --font-en: var(--font-inter), var(--font-noto), sans-serif;
   --font-jp: var(--font-noto), sans-serif;
+  /* 英字だけの箇所（ロゴ・見出し・フェス名）。日本語の字形はないので Noto に落ちる */
+  --font-display: var(--font-kavoon), var(--font-noto), sans-serif;
 
   /* 影 */
   --shadow-soft: 0 6px 20px rgba(40, 70, 110, 0.1);
@@ -100,4 +102,9 @@
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* Kavoon は太さが1種類だけなので、font-black などを付けても疑似的に太らせない */
+.font-display {
+  font-synthesis: none;
 }

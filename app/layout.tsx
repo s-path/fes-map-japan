@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
-import { Inter, Noto_Sans_JP } from "next/font/google";
+import { Inter, Kavoon, Noto_Sans_JP } from "next/font/google";
 import { GoogleAnalytics } from "@/components/GoogleAnalytics";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], weight: ["700", "800", "900"], variable: "--font-inter" });
+// 英字だけの見出し・ロゴ・フェス名に使う（Kavoon は 400 のみ）
+const kavoon = Kavoon({ subsets: ["latin"], weight: "400", variable: "--font-kavoon" });
 const noto = Noto_Sans_JP({ subsets: ["latin"], weight: ["400", "500", "700", "900"], variable: "--font-noto" });
 
 export const metadata: Metadata = {
@@ -28,7 +30,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ja" className={`${inter.variable} ${noto.variable}`}>
+    <html lang="ja" className={`${inter.variable} ${kavoon.variable} ${noto.variable}`}>
       <body>
         {children}
         <GoogleAnalytics />

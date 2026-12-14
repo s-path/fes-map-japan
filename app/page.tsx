@@ -6,6 +6,7 @@ import { Footer, Header, SectionHead, Ticker } from "@/components/Header";
 import { NextDateShort } from "@/components/NextDate";
 import { BIG_FEST_SLUGS, FESTS, type Fest, getFest, REGIONS } from "@/data/fests";
 import { todayJst } from "@/lib/date";
+import { enFont } from "@/lib/fonts";
 
 const SHORT: Record<string, string> = {
   "fuji-rock": "FUJI ROCK",
@@ -101,12 +102,14 @@ export default function Home() {
                 <span className="bg-lemon text-body absolute top-3 left-3 rounded-full px-3 py-0.5 text-[13px] font-black">
                   {f.period}
                 </span>
-                <span className="font-en text-xl font-black tracking-tight text-white sm:text-2xl">
+                <span
+                  className={`${enFont(SHORT[f.slug] ?? f.name)} text-xl font-black tracking-tight text-white sm:text-2xl`}
+                >
                   {SHORT[f.slug] ?? f.name}
                 </span>
               </div>
               <div className="flex flex-col gap-1.5 px-[18px] pt-4 pb-5">
-                <b className="text-[17px] font-black">{f.name}</b>
+                <b className={`${enFont(f.name)} text-[17px] font-black`}>{f.name}</b>
                 <span className="text-sm">
                   {f.pref}・{f.venue}
                 </span>
