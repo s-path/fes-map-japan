@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { type CSSProperties, type ReactNode, useEffect, useId, useRef, useState } from "react";
+import { enFont } from "@/lib/fonts";
 
 type Item = { slug: string; name: string; period: string };
 
@@ -75,7 +76,7 @@ export function PrefPinMenu({
                   href={`/fes/${f.slug}`}
                   className="hover:bg-surface flex flex-col rounded-lg px-1 py-1.5 no-underline"
                 >
-                  <span className="font-en text-ink text-sm leading-snug font-extrabold">{f.name}</span>
+                  <span className={`${enFont(f.name)} text-ink text-sm leading-snug font-extrabold`}>{f.name}</span>
                   <span className="text-muted text-xs">{f.period}</span>
                 </Link>
               </li>
