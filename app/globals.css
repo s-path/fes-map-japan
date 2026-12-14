@@ -20,10 +20,11 @@
   --color-ev-pink-ink: #c2185b;
 
   /* フォント（next/font の変数を使う） */
-  --font-en: var(--font-inter), var(--font-noto), sans-serif;
-  --font-jp: var(--font-noto), sans-serif;
-  /* 英字だけの箇所（ロゴ・見出し・フェス名）。日本語の字形はないので Noto に落ちる */
-  --font-display: var(--font-kavoon), var(--font-noto), sans-serif;
+  --font-en: var(--font-inter), var(--font-sawarabi), var(--font-noto), sans-serif;
+  /* 日本語はさわらびゴシック。ない字だけ Noto Sans JP で出す */
+  --font-jp: var(--font-sawarabi), var(--font-noto), sans-serif;
+  /* 英字だけの箇所（ロゴ・見出し・フェス名）。日本語の字形はないのでさわらびゴシックに落ちる */
+  --font-display: var(--font-kavoon), var(--font-sawarabi), var(--font-noto), sans-serif;
 
   /* 影 */
   --shadow-soft: 0 6px 20px rgba(40, 70, 110, 0.1);
