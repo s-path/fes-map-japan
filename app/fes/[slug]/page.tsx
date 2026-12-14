@@ -4,10 +4,12 @@ import { notFound } from "next/navigation";
 import { Footer, Header } from "@/components/Header";
 import { LineupBox } from "@/components/LineupBox";
 import { NearbyHotels } from "@/components/NearbyHotels";
+import { CountdownBadge, NextDateFact } from "@/components/NextDate";
 import { ACCESS, mapSearchUrl } from "@/data/access";
-import { FESTS, type Fest, formatDates, formatDatesByYear, getFest } from "@/data/fests";
+import { FESTS, type Fest, getFest } from "@/data/fests";
 import { guidesForFest } from "@/data/guides";
 import { latestLineup, lineupArtists } from "@/data/lineups";
+import { todayJst } from "@/lib/date";
 import { breadcrumbJsonLd, festEventsJsonLd, toJsonLd } from "@/lib/jsonld";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -54,18 +56,12 @@ export default async function FestPage({ params }: Props) {
   const access = ACCESS[f.slug];
   const guides = guidesForFest(f.slug, f.format);
   const near = FESTS.filter((x) => x.region === f.region && x.slug !== f.slug).slice(0, 5);
+  const today = todayJst();
   const facts = [
     {
-      label: "開催日",
-      // 2026年・2027年など複数年あるときは、新しい年から1行ずつ並べる
-      value:
-        f.dates.length === 0
-          ? formatDates(f)
-          : formatDatesByYear(f).map((line) => (
-              <span key={line} className="block">
-                {line}
-              </span>
-            )),
+      label: "次回の開催日",
+      // 次回を曜日つきで出し、終わった年は小さく添える
+      value: <NextDateFact dates={f.dates} period={f.period} today={today} />,
     },
     { label: "会場", value: f.venue },
     { label: "形式", value: f.format },
@@ -101,6 +97,7 @@ export default async function FestPage({ params }: Props) {
                 {t}
               </span>
             ))}
+            <CountdownBadge dates={f.dates} today={today} />
           </div>
           <h1 className="animate-pop font-en m-0 mb-3.5 text-[32px] leading-[1.1] font-black tracking-tight sm:text-[52px]">
             {f.name}
