@@ -41,7 +41,7 @@ export const FESTS: Fest[] = [
     venue: "石狩湾新港樽川ふ頭横 野外特設ステージ",
     format: "野外・キャンプ",
     size: "大",
-    dates: range("2026-08-14", "2026-08-15"),
+    dates: [...range("2026-08-14", "2026-08-15"), ...range("2027-08-13", "2027-08-14")],
     url: "https://rsr.wess.co.jp/",
     note: "オールナイト開催",
   },
@@ -54,7 +54,7 @@ export const FESTS: Fest[] = [
     venue: "いわみざわ公園（キタオン＆北海道グリーンランド）",
     format: "野外",
     size: "大",
-    dates: range("2026-07-18", "2026-07-19"),
+    dates: [...range("2026-07-18", "2026-07-19"), ...range("2027-07-17", "2027-07-18")],
     url: "http://www.joinalive.jp/",
   },
   {
@@ -138,7 +138,7 @@ export const FESTS: Fest[] = [
     venue: "あづま総合運動公園・福島あづま球場",
     format: "野外",
     size: "大",
-    dates: range("2026-10-17", "2026-10-18"),
+    dates: [...range("2026-10-17", "2026-10-18"), ...range("2027-10-16", "2027-10-17")],
     url: "https://liveazuma.jp/",
   },
   {
@@ -150,7 +150,11 @@ export const FESTS: Fest[] = [
     venue: "国営ひたち海浜公園",
     format: "野外",
     size: "大",
-    dates: range("2026-08-08", "2026-08-11"),
+    dates: [
+      ...range("2026-08-08", "2026-08-11"),
+      ...range("2027-07-31", "2027-08-01"),
+      ...range("2027-08-07", "2027-08-08"),
+    ],
     url: "https://luckyfes.com/",
   },
   {
@@ -246,7 +250,7 @@ export const FESTS: Fest[] = [
     venue: "千葉市蘇我スポーツ公園",
     format: "野外",
     size: "大",
-    dates: range("2026-05-02", "2026-05-05"),
+    dates: [...range("2026-05-02", "2026-05-05"), ...range("2027-05-01", "2027-05-04")],
     url: "https://japanjam.jp/",
   },
   {
@@ -369,7 +373,11 @@ export const FESTS: Fest[] = [
     venue: "山城総合運動公園 太陽が丘特設野外ステージ",
     format: "野外",
     size: "大",
-    dates: range("2026-07-04", "2026-07-05"),
+    dates: [
+      ...range("2026-07-04", "2026-07-05"),
+      ...range("2027-07-03", "2027-07-04"),
+      ...range("2027-07-10", "2027-07-11"),
+    ],
     url: "https://kyoto-daisakusen.kyoto/",
     note: "10-FEET主催",
   },
@@ -466,7 +474,7 @@ export const FESTS: Fest[] = [
     venue: "シーサイドももち海浜公園 地行浜ビーチ",
     format: "野外",
     size: "中",
-    dates: range("2026-04-25", "2026-04-26"),
+    dates: [...range("2026-04-25", "2026-04-26"), ...range("2027-04-24", "2027-04-25")],
   },
   {
     slug: "sky-jamboree",
