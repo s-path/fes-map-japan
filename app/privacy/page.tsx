@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Footer, Header } from "@/components/Header";
-import { hotelsEnabled } from "@/lib/hotels";
+import { affiliatePrograms } from "@/lib/affiliate";
 import { SITE_NAME } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -19,7 +19,7 @@ function Section({ heading, children }: { heading: string; children: React.React
 }
 
 export default function PrivacyPage() {
-  const affiliate = hotelsEnabled();
+  const programs = affiliatePrograms();
   return (
     <>
       <Header />
@@ -36,11 +36,12 @@ export default function PrivacyPage() {
             が配布しているオプトアウト用のアドオンを使えます。
           </p>
         </Section>
-        {affiliate && (
+        {programs.length > 0 && (
           <Section heading="アフィリエイト広告">
             <p>
-              当サイトはアフィリエイト広告（楽天アフィリエイト）を利用しています。広告のリンクから宿の予約などをすると、広告を出している会社が
-              Cookie などで予約を確認し、当サイトに報酬が支払われることがあります。
+              当サイトはアフィリエイト広告（{programs.join("・")}
+              ）を利用しています。広告のリンクから宿の予約や商品の購入をすると、広告を出している会社が Cookie
+              などで予約や購入を確認し、当サイトに報酬が支払われることがあります。
             </p>
           </Section>
         )}
