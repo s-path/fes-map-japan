@@ -44,7 +44,10 @@ export function Header() {
         <LogoMark size={34} />
         <span className="font-display text-xl tracking-tight sm:text-[22px]">FES MAP JAPAN</span>
       </Link>
-      <nav className="flex flex-wrap gap-x-3.5 gap-y-1.5 text-[13px] font-black sm:gap-7 sm:text-[15px]">
+      <nav
+        aria-label="メニュー"
+        className="flex flex-wrap gap-x-3.5 gap-y-1.5 text-[13px] font-black sm:gap-7 sm:text-[15px]"
+      >
         {NAV.map((n) => (
           <Link key={n.href} href={n.href} className="text-body no-underline">
             {n.label}

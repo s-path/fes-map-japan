@@ -5,6 +5,7 @@ import { FesMap } from "@/components/FesMap";
 import { Footer, Header, SectionHead, Ticker } from "@/components/Header";
 import { NextDateShort } from "@/components/NextDate";
 import { BIG_FEST_SLUGS, FESTS, type Fest, getFest, REGIONS } from "@/data/fests";
+import { LINEUPS, lineupArtists } from "@/data/lineups";
 import { todayJst } from "@/lib/date";
 import { enFont } from "@/lib/fonts";
 import { MONTHS, PREFS, TYPES } from "@/lib/lists";
@@ -34,6 +35,8 @@ function finderItems(): FinderItem[] {
       format: f.format,
       size: f.size,
       months: [...new Set(f.dates.map((x) => Number(x.slice(5, 7))))],
+      venue: f.venue,
+      artists: (LINEUPS[f.slug] ?? []).flatMap((l) => lineupArtists(l)),
       allDates: f.dates,
       period: f.period,
       order: m * 31 + d,
