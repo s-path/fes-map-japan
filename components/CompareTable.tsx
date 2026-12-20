@@ -17,6 +17,7 @@ export type CompareItem = {
   dates: string[];
   access?: string;
   artists: string[];
+  features: string[];
 };
 
 const MAX = 3;
@@ -57,6 +58,7 @@ export function CompareTable({ items, today: initial }: { items: CompareItem[]; 
     { label: "会場", value: (f) => f.venue },
     { label: "形式", value: (f) => f.format },
     { label: "規模", value: (f) => ({ 大: "大型", 中: "中規模", 小: "小規模" })[f.size] ?? f.size },
+    { label: "特徴", value: (f) => (f.features.length ? f.features.join("・") : "—") },
     { label: "アクセス", value: (f) => f.access ?? "公式サイトでご確認ください" },
     { label: "主な出演者", value: (f) => (f.artists.length ? `${f.artists.slice(0, 6).join("、")} など` : "—") },
   ];

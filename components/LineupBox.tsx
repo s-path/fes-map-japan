@@ -9,7 +9,7 @@ function dayLabel(date: string) {
   return `${d.getUTCMonth() + 1}月${d.getUTCDate()}日（${WEEK[d.getUTCDay()]}）`;
 }
 
-/** 大型フェスの主な出演者。出演日ごとに並べる */
+/** 主な出演者。出演日ごとに並べる */
 export function LineupBox({ fest: f }: { fest: Fest }) {
   const l = latestLineup(f.slug);
   if (!l) return null;
