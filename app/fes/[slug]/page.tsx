@@ -9,8 +9,8 @@ import { NearbyHotels } from "@/components/NearbyHotels";
 import { CountdownBadge, NextDateFact } from "@/components/NextDate";
 import { ACCESS, mapSearchUrl } from "@/data/access";
 import { FESTS, type Fest, formatYearDates, getFest, LAST_CHECKED, nextEdition, pastYears } from "@/data/fests";
-import { guidesForFest } from "@/data/guides";
 import { latestLineup, lineupArtists } from "@/data/lineups";
+import { articlesForFest } from "@/lib/articles";
 import { todayJst } from "@/lib/date";
 import { faqJsonLd, festFaq } from "@/lib/faq";
 import { festFeatures } from "@/lib/features";
@@ -63,7 +63,7 @@ export default async function FestPage({ params }: Props) {
   if (!f) notFound();
 
   const access = ACCESS[f.slug];
-  const guides = guidesForFest(f.slug, f.format);
+  const guides = articlesForFest(f.slug, f.format);
   const near = FESTS.filter((x) => x.region === f.region && x.slug !== f.slug).slice(0, 5);
   const today = todayJst();
   const facts = [
@@ -240,8 +240,8 @@ export default async function FestPage({ params }: Props) {
               <h2 className="text-ink m-0 mb-3 text-lg font-black">準備ガイド</h2>
               <ul className="m-0 flex list-none flex-col gap-2.5 p-0">
                 {guides.map((g) => (
-                  <li key={g.slug}>
-                    <Link href={`/guide/${g.slug}`} className="text-brand text-[15px] font-bold">
+                  <li key={g.url}>
+                    <Link href={g.url} className="text-brand text-[15px] font-bold">
                       {g.title}
                     </Link>
                   </li>
