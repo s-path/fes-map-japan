@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { AddToCalendar } from "@/components/AddToCalendar";
+import { FavButton } from "@/components/Favs";
 import { Footer, Header } from "@/components/Header";
 import { LineupBox } from "@/components/LineupBox";
 import { NearbyHotels } from "@/components/NearbyHotels";
@@ -135,16 +137,19 @@ export default async function FestPage({ params }: Props) {
             例年{f.period}に{f.pref}の{f.venue}で開催されるロックフェス。
             {f.note ? `${f.note}。` : ""}
           </p>
-          {f.url && (
-            <a
-              className="text-brand inline-block rounded-full bg-white px-[26px] py-3.5 text-[15px] font-bold no-underline transition hover:-translate-y-0.5"
-              href={f.url}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              公式サイトを見る ↗
-            </a>
-          )}
+          <div className="flex flex-wrap items-center gap-3">
+            {f.url && (
+              <a
+                className="text-brand inline-block rounded-full bg-white px-[26px] py-3.5 text-[15px] font-bold no-underline transition hover:-translate-y-0.5"
+                href={f.url}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                公式サイトを見る ↗
+              </a>
+            )}
+            <FavButton slug={f.slug} name={f.name} variant="pill" />
+          </div>
         </div>
       </section>
 
@@ -153,6 +158,9 @@ export default async function FestPage({ params }: Props) {
           <div key={x.label} className="shadow-soft rounded-[18px] bg-white px-5 py-[18px]">
             <small className="text-muted mb-1.5 block text-xs font-bold">{x.label}</small>
             <b className="text-ink text-base">{x.value}</b>
+            {x.label === "次回の開催日" && (
+              <AddToCalendar slug={f.slug} name={f.name} venue={f.venue} dates={f.dates} today={today} />
+            )}
           </div>
         ))}
       </div>
@@ -243,6 +251,9 @@ export default async function FestPage({ params }: Props) {
               </ul>
             </div>
           )}
+          <Link href={`/compare?f=${f.slug}`} className={`${BOX} text-brand block text-[15px] font-black no-underline`}>
+            ほかのフェスと比べる →
+          </Link>
           <div className={BOX}>
             <h2 className="text-ink m-0 mb-3 text-lg font-black">日程が近いフェス</h2>
             <ul className="m-0 flex list-none flex-col gap-2.5 p-0">
