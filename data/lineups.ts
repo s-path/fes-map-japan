@@ -1,4 +1,4 @@
-// 大型フェスの主な出演者（公式発表・報道で確認できたものの一部）。
+// 主な出演者（大型フェスと、発表を確認できたフェス。公式発表・報道で確認できたものの一部）。
 // 全出演者ではないので、詳細ページでは公式サイトの確認を促す。
 // 新しい年の出演者が発表されたら、その年のデータを先頭に追加する（詳細ページは先頭の年を表示する）。
 
@@ -264,6 +264,64 @@ export const LINEUPS: Record<string, Lineup[]> = {
         },
       ],
       source: "https://natalie.mu/music/news/672181",
+    },
+  ],
+  "kesen-rock": [
+    {
+      year: 2026,
+      days: [
+        {
+          day: "2026-07-18",
+          artists: [
+            "OAU",
+            "ストレイテナー",
+            "Nothing's Carved In Stone",
+            "THE BACK HORN",
+            "FRONTIER BACKYARD",
+            "MONOEYES",
+            "LOW IQ 01 & THE RHYTHM MAKERS",
+            "locofrank",
+          ],
+        },
+        {
+          day: "2026-07-19",
+          artists: [
+            "ASPARAGUS",
+            "JUN SKY WALKER(S)",
+            "10-FEET",
+            "HAWAIIAN6",
+            "the band apart",
+            "FUNNY THINK",
+            "a flood of circle",
+            "BREIMEN",
+          ],
+        },
+      ],
+      source: "https://www.livefans.jp/news/pc/63554",
+    },
+  ],
+  "oga-namahage": [
+    {
+      year: 2026,
+      days: [
+        {
+          artists: [
+            "ELLEGARDEN",
+            "Dragon Ash",
+            "打首獄門同好会",
+            "ハルカミライ",
+            "ROTTENGRAFFTY",
+            "HEY-SMITH",
+            "ヤバイTシャツ屋さん",
+            "四星球",
+            "SHANK",
+            "TOTALFAT",
+            "G-FREAK FACTORY",
+            "かりゆし58",
+          ],
+        },
+      ],
+      source: "https://www.livefans.jp/news/pc/63074",
     },
   ],
 };

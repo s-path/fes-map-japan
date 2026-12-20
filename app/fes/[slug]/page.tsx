@@ -1,17 +1,22 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { AddToCalendar } from "@/components/AddToCalendar";
+import { FavButton } from "@/components/Favs";
 import { Footer, Header } from "@/components/Header";
 import { LineupBox } from "@/components/LineupBox";
 import { NearbyHotels } from "@/components/NearbyHotels";
 import { CountdownBadge, NextDateFact } from "@/components/NextDate";
 import { ACCESS, mapSearchUrl } from "@/data/access";
-import { FESTS, type Fest, getFest } from "@/data/fests";
+import { FESTS, type Fest, formatYearDates, getFest, LAST_CHECKED, nextEdition, pastYears } from "@/data/fests";
 import { guidesForFest } from "@/data/guides";
 import { latestLineup, lineupArtists } from "@/data/lineups";
 import { todayJst } from "@/lib/date";
+import { faqJsonLd, festFaq } from "@/lib/faq";
+import { festFeatures } from "@/lib/features";
 import { enFont } from "@/lib/fonts";
 import { breadcrumbJsonLd, festEventsJsonLd, toJsonLd } from "@/lib/jsonld";
+import { nearbyInCalendar, prefSlug, typesOf } from "@/lib/lists";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -27,7 +32,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const f = getFest(slug);
   if (!f) return {};
-  const title = `${f.name}（${f.pref}）の日程・会場`;
+  // タイトルに次回（未発表なら直近）の年を入れる
+  const n = nextEdition(f.dates, todayJst());
+  const year = n.status === "scheduled" ? n.year : (f.dates.toSorted().at(-1)?.slice(0, 4) ?? "");
+  const title = `${f.name}${year ? ` ${year}` : ""}（${f.pref}）の日程・アクセス・会場`;
   const description = festDescription(f);
   return {
     title,
@@ -66,7 +74,19 @@ export default async function FestPage({ params }: Props) {
     },
     { label: "会場", value: f.venue },
     { label: "形式", value: f.format },
-    { label: "最終確認", value: "2026年12月" },
+    {
+      label: "最終確認",
+      value: `${Number(LAST_CHECKED.slice(0, 4))}年${Number(LAST_CHECKED.slice(5, 7))}月${Number(LAST_CHECKED.slice(8, 10))}日`,
+    },
+  ];
+  const faqs = festFaq(f, today);
+  const features = festFeatures(f);
+  const calendarNear = nearbyInCalendar(f);
+  const past = pastYears(f.dates, today);
+  const tags = [
+    { label: f.pref, href: `/area/${prefSlug(f.pref)}` },
+    { label: f.format, href: typesOf(f)[0] ? `/type/${typesOf(f)[0].slug}` : undefined },
+    { label: `規模：${f.size}`, href: undefined },
   ];
 
   return (
@@ -75,7 +95,7 @@ export default async function FestPage({ params }: Props) {
         type="application/ld+json"
         // biome-ignore lint/security/noDangerouslySetInnerHtml: 自前のデータから作る構造化データ（< はエスケープ済み）
         dangerouslySetInnerHTML={{
-          __html: toJsonLd([...festEventsJsonLd(f, festDescription(f)), breadcrumbJsonLd(f)]),
+          __html: toJsonLd([...festEventsJsonLd(f, festDescription(f)), breadcrumbJsonLd(f), faqJsonLd(faqs)]),
         }}
       />
       <Header />
@@ -93,11 +113,21 @@ export default async function FestPage({ params }: Props) {
       <section className={`${WRAP} mt-5`}>
         <div className="bg-brand relative overflow-hidden rounded-[22px] px-[22px] py-7 text-white sm:rounded-[28px] sm:p-12">
           <div className="mb-4 flex flex-wrap gap-2">
-            {[f.pref, f.format, `規模：${f.size}`].map((t) => (
-              <span key={t} className="bg-lemon text-body rounded-full px-3 py-1 text-[13px] font-black">
-                {t}
-              </span>
-            ))}
+            {tags.map((t) =>
+              t.href ? (
+                <Link
+                  key={t.label}
+                  href={t.href}
+                  className="bg-lemon text-body hover:text-brand rounded-full px-3 py-1 text-[13px] font-black no-underline"
+                >
+                  {t.label}
+                </Link>
+              ) : (
+                <span key={t.label} className="bg-lemon text-body rounded-full px-3 py-1 text-[13px] font-black">
+                  {t.label}
+                </span>
+              ),
+            )}
             <CountdownBadge dates={f.dates} today={today} />
           </div>
           <h1
@@ -109,16 +139,28 @@ export default async function FestPage({ params }: Props) {
             例年{f.period}に{f.pref}の{f.venue}で開催されるロックフェス。
             {f.note ? `${f.note}。` : ""}
           </p>
-          {f.url && (
-            <a
-              className="text-brand inline-block rounded-full bg-white px-[26px] py-3.5 text-[15px] font-bold no-underline transition hover:-translate-y-0.5"
-              href={f.url}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              公式サイトを見る ↗
-            </a>
+          {features.length > 0 && (
+            <ul className="m-0 mb-[22px] flex list-none flex-wrap gap-2 p-0" aria-label="このフェスの特徴">
+              {features.map((x) => (
+                <li key={x} className="rounded-full bg-white/15 px-3 py-1 text-[13px] font-bold ring-1 ring-white/40">
+                  {x}
+                </li>
+              ))}
+            </ul>
           )}
+          <div className="flex flex-wrap items-center gap-3">
+            {f.url && (
+              <a
+                className="text-brand inline-block rounded-full bg-white px-[26px] py-3.5 text-[15px] font-bold no-underline transition hover:-translate-y-0.5"
+                href={f.url}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                公式サイトを見る ↗
+              </a>
+            )}
+            <FavButton slug={f.slug} name={f.name} variant="pill" />
+          </div>
         </div>
       </section>
 
@@ -127,6 +169,9 @@ export default async function FestPage({ params }: Props) {
           <div key={x.label} className="shadow-soft rounded-[18px] bg-white px-5 py-[18px]">
             <small className="text-muted mb-1.5 block text-xs font-bold">{x.label}</small>
             <b className="text-ink text-base">{x.value}</b>
+            {x.label === "次回の開催日" && (
+              <AddToCalendar slug={f.slug} name={f.name} venue={f.venue} dates={f.dates} today={today} />
+            )}
           </div>
         ))}
       </div>
@@ -150,6 +195,13 @@ export default async function FestPage({ params }: Props) {
                 会場までの行き方（電車・シャトルバス・駐車場）は、公式サイトのアクセス情報をご確認ください。
               </p>
             )}
+            <iframe
+              title={`${f.venue}の地図`}
+              src={`https://www.google.com/maps?q=${encodeURIComponent(`${f.venue} ${f.pref}`)}&output=embed&hl=ja`}
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              className="border-line mt-4 block h-[280px] w-full rounded-2xl border"
+            />
             <p className="text-muted m-0 mt-3 text-xs leading-relaxed">
               ※主に2026年開催時の情報です。シャトルバスの発着地・料金・駐車場は年によって変わるため、最新情報は必ず公式サイトでご確認ください。
             </p>
@@ -170,6 +222,17 @@ export default async function FestPage({ params }: Props) {
             </div>
           </div>
           <NearbyHotels fest={f} />
+          <div className={BOX}>
+            <h2 className="text-ink m-0 mb-3 text-lg font-black">よくある質問</h2>
+            <dl className="m-0 flex flex-col gap-4">
+              {faqs.map((x) => (
+                <div key={x.q}>
+                  <dt className="text-ink text-[15px] font-black">Q. {x.q}</dt>
+                  <dd className="m-0 mt-1 text-[15px] leading-[1.8]">{x.a}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
         </div>
         <aside className="flex flex-col gap-5">
           {guides.length > 0 && (
@@ -186,6 +249,37 @@ export default async function FestPage({ params }: Props) {
               </ul>
             </div>
           )}
+          {past.length > 0 && (
+            <div className={BOX}>
+              <h2 className="text-ink m-0 mb-3 text-lg font-black">これまでの開催</h2>
+              <ul className="m-0 flex list-none flex-col gap-1.5 p-0 text-[15px]">
+                {past.map((y) => (
+                  <li key={y}>
+                    {formatYearDates(f.dates, y)}
+                    <small className="text-muted ml-1.5 text-xs">終了</small>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          <Link href={`/compare?f=${f.slug}`} className={`${BOX} text-brand block text-[15px] font-black no-underline`}>
+            ほかのフェスと比べる →
+          </Link>
+          <div className={BOX}>
+            <h2 className="text-ink m-0 mb-3 text-lg font-black">日程が近いフェス</h2>
+            <ul className="m-0 flex list-none flex-col gap-2.5 p-0">
+              {calendarNear.map((x) => (
+                <li key={x.slug}>
+                  <Link href={`/fes/${x.slug}`} className="text-ink font-bold no-underline">
+                    {x.name}
+                    <small className="text-muted block text-xs font-medium">
+                      {x.pref}・{x.period}
+                    </small>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
           <div className={BOX}>
             <h2 className="text-ink m-0 mb-3 text-lg font-black">{f.region}のほかのフェス</h2>
             <ul className="m-0 flex list-none flex-col gap-2.5 p-0">

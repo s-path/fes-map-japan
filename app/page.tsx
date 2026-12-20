@@ -5,8 +5,10 @@ import { FesMap } from "@/components/FesMap";
 import { Footer, Header, SectionHead, Ticker } from "@/components/Header";
 import { NextDateShort } from "@/components/NextDate";
 import { BIG_FEST_SLUGS, FESTS, type Fest, getFest, REGIONS } from "@/data/fests";
+import { LINEUPS, lineupArtists } from "@/data/lineups";
 import { todayJst } from "@/lib/date";
 import { enFont } from "@/lib/fonts";
+import { MONTHS, PREFS, TYPES } from "@/lib/lists";
 
 const SHORT: Record<string, string> = {
   "fuji-rock": "FUJI ROCK",
@@ -33,6 +35,8 @@ function finderItems(): FinderItem[] {
       format: f.format,
       size: f.size,
       months: [...new Set(f.dates.map((x) => Number(x.slice(5, 7))))],
+      venue: f.venue,
+      artists: (LINEUPS[f.slug] ?? []).flatMap((l) => lineupArtists(l)),
       allDates: f.dates,
       period: f.period,
       order: m * 31 + d,
@@ -148,6 +152,35 @@ export default function Home() {
               </div>
             );
           })}
+        </div>
+        <div className="mt-8 flex flex-col gap-5">
+          {[
+            { label: "都道府県", links: PREFS.map((p) => ({ href: `/area/${p.slug}`, text: p.pref })) },
+            { label: "開催月", links: MONTHS.map((m) => ({ href: `/month/${m.month}`, text: `${m.month}月` })) },
+            {
+              label: "形式・出演者",
+              links: [
+                ...TYPES.map((t) => ({ href: `/type/${t.slug}`, text: t.label })),
+                { href: "/artist", text: "アーティストでさがす" },
+              ],
+            },
+          ].map((g) => (
+            <div key={g.label} className="flex flex-col gap-2 sm:flex-row sm:items-start sm:gap-4">
+              <span className="text-muted w-24 shrink-0 pt-1.5 text-xs font-black tracking-[0.08em]">{g.label}</span>
+              <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
+                {g.links.map((l) => (
+                  <li key={l.href}>
+                    <Link
+                      href={l.href}
+                      className="text-body shadow-soft hover:text-brand inline-block rounded-full bg-white px-3.5 py-1.5 text-sm font-bold no-underline"
+                    >
+                      {l.text}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </div>
       </section>
 

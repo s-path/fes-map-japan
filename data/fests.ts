@@ -17,6 +17,9 @@ export type Fest = {
   note?: string;
 };
 
+/** 掲載情報を最後に公式サイトなどで確認した日（週1回の確認で更新する） */
+export const LAST_CHECKED = "2026-12-20";
+
 export const REGIONS: Region[] = ["北海道", "東北", "関東", "中部", "近畿", "中国・四国", "九州・沖縄"];
 
 /** 開始日〜終了日を日付の配列にする */
