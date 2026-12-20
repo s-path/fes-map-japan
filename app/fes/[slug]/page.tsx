@@ -13,6 +13,7 @@ import { guidesForFest } from "@/data/guides";
 import { latestLineup, lineupArtists } from "@/data/lineups";
 import { todayJst } from "@/lib/date";
 import { faqJsonLd, festFaq } from "@/lib/faq";
+import { festFeatures } from "@/lib/features";
 import { enFont } from "@/lib/fonts";
 import { breadcrumbJsonLd, festEventsJsonLd, toJsonLd } from "@/lib/jsonld";
 import { nearbyInCalendar, prefSlug, typesOf } from "@/lib/lists";
@@ -79,6 +80,7 @@ export default async function FestPage({ params }: Props) {
     },
   ];
   const faqs = festFaq(f, today);
+  const features = festFeatures(f);
   const calendarNear = nearbyInCalendar(f);
   const past = pastYears(f.dates, today);
   const tags = [
@@ -137,6 +139,15 @@ export default async function FestPage({ params }: Props) {
             例年{f.period}に{f.pref}の{f.venue}で開催されるロックフェス。
             {f.note ? `${f.note}。` : ""}
           </p>
+          {features.length > 0 && (
+            <ul className="m-0 mb-[22px] flex list-none flex-wrap gap-2 p-0" aria-label="このフェスの特徴">
+              {features.map((x) => (
+                <li key={x} className="rounded-full bg-white/15 px-3 py-1 text-[13px] font-bold ring-1 ring-white/40">
+                  {x}
+                </li>
+              ))}
+            </ul>
+          )}
           <div className="flex flex-wrap items-center gap-3">
             {f.url && (
               <a

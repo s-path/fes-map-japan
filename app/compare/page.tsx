@@ -5,6 +5,7 @@ import { ACCESS } from "@/data/access";
 import { FESTS } from "@/data/fests";
 import { latestLineup, lineupArtists } from "@/data/lineups";
 import { todayJst } from "@/lib/date";
+import { festFeatures } from "@/lib/features";
 
 const title = "フェスを比べる｜日程・会場・形式・アクセスの比較";
 const description =
@@ -32,6 +33,7 @@ export default function ComparePage() {
       dates: f.dates,
       access: ACCESS[f.slug]?.[0],
       artists: l ? lineupArtists(l) : [],
+      features: festFeatures(f),
     };
   });
   return (
