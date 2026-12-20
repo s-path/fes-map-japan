@@ -324,6 +324,46 @@ export const LINEUPS: Record<string, Lineup[]> = {
       source: "https://www.livefans.jp/news/pc/63074",
     },
   ],
+  "japan-jam": [
+    {
+      // 第1弾発表（2026年12月17日）の26組。第2弾は2027年1月下旬の予定
+      year: 2027,
+      days: [
+        {
+          day: "2027-05-01",
+          artists: ["iLiFE!", "CUTIE STREET", "go!go!vanillas", "コレサワ", "MAZZEL", "マルシィ", "MON7A"],
+        },
+        {
+          day: "2027-05-02",
+          artists: [
+            "SHANK",
+            "10-FEET",
+            "BEYOOOOONDS",
+            "Fear, and Loathing in Las Vegas",
+            "BLUE ENCOUNT",
+            "ヤバイTシャツ屋さん",
+          ],
+        },
+        {
+          day: "2027-05-03",
+          artists: ["アイナ・ジ・エンド", "[Alexandros]", "キタニタツヤ", "CLAN QUEEN", "Chevon", "緑黄色社会"],
+        },
+        {
+          day: "2027-05-04",
+          artists: [
+            "Cloudy",
+            "Sunny Girl",
+            "SIX LOUNGE",
+            "バチカン市国に愛されたい",
+            "04 Limited Sazabys",
+            "My Hair is Bad",
+            "ヤングスキニー",
+          ],
+        },
+      ],
+      source: "https://www.musicman.co.jp/artist/757512",
+    },
+  ],
 };
 
 export const latestLineup = (slug: string): Lineup | undefined => LINEUPS[slug]?.[0];
