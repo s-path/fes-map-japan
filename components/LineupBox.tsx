@@ -1,5 +1,7 @@
+import Link from "next/link";
 import type { Fest } from "@/data/fests";
 import { latestLineup } from "@/data/lineups";
+import { artistSlug } from "@/lib/lists";
 
 const WEEK = ["日", "月", "火", "水", "木", "金", "土"];
 function dayLabel(date: string) {
@@ -20,8 +22,13 @@ export function LineupBox({ fest: f }: { fest: Fest }) {
             {d.day && <p className="text-accent m-0 mb-2 text-[13px] font-black">{dayLabel(d.day)}</p>}
             <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
               {d.artists.map((a) => (
-                <li key={a} className="bg-surface text-ink rounded-full px-3 py-1 text-sm font-bold">
-                  {a}
+                <li key={a}>
+                  <Link
+                    href={`/artist/${artistSlug(a)}`}
+                    className="bg-surface text-ink hover:text-brand inline-block rounded-full px-3 py-1 text-sm font-bold no-underline"
+                  >
+                    {a}
+                  </Link>
                 </li>
               ))}
             </ul>

@@ -12,7 +12,7 @@ import { SITE_URL } from "./site";
 const ENDPOINT = "https://openapi.rakuten.co.jp/engine/api/Travel/KeywordHotelSearch/20260731";
 
 /** 楽天トラベルの地区コード（都道府県） */
-const PREF_CODE: Record<string, string> = {
+export const PREF_CODE: Record<string, string> = {
   北海道: "hokkaido",
   秋田: "akita",
   岩手: "iwate",
