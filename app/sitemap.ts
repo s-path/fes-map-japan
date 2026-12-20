@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { FESTS } from "@/data/fests";
-import { GUIDES } from "@/data/guides";
+import { allArticles, articlesOf } from "@/lib/articles";
 import { ARTISTS, MONTHS, PREFS, TYPES } from "@/lib/lists";
 import { SITE_URL } from "@/lib/site";
 
@@ -10,12 +10,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/privacy`, changeFrequency: "yearly", priority: 0.2 },
     { url: `${SITE_URL}/compare`, changeFrequency: "monthly", priority: 0.4 },
     { url: `${SITE_URL}/guide`, changeFrequency: "monthly", priority: 0.6 },
-    ...GUIDES.map((g) => ({
-      url: `${SITE_URL}/guide/${g.slug}`,
-      lastModified: g.updatedAt,
+    ...allArticles().map((x) => ({
+      url: `${SITE_URL}${x.url}`,
+      lastModified: x.updatedAt,
       changeFrequency: "monthly" as const,
-      priority: 0.6,
+      priority: x.kind === "fes" ? 0.7 : 0.6,
     })),
+    ...(["news", "feature"] as const)
+      .filter((k) => articlesOf(k).length > 0)
+      .map((k) => ({ url: `${SITE_URL}/${k}`, changeFrequency: "weekly" as const, priority: 0.6 })),
     ...PREFS.map((p) => ({ url: `${SITE_URL}/area/${p.slug}`, changeFrequency: "weekly" as const, priority: 0.7 })),
     ...MONTHS.map((m) => ({ url: `${SITE_URL}/month/${m.month}`, changeFrequency: "weekly" as const, priority: 0.7 })),
     ...TYPES.map((t) => ({ url: `${SITE_URL}/type/${t.slug}`, changeFrequency: "weekly" as const, priority: 0.7 })),
