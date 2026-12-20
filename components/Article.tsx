@@ -16,16 +16,19 @@ function Items({ children }: { children: ReactNode }) {
 /**
  * 持ち物カード。記事の中で次のように書く：
  * <Item name="モバイルバッテリー" must keyword="Amazonで探す言葉" tips="コツ1｜コツ2">説明</Item>
+ * 持ち物ではないもの（行き方・泊まり方の比較など）は label="宿が多い" のように、ラベルの文字を自分で決められる。
  */
 function Item({
   name,
   must,
+  label,
   keyword,
   tips,
   children,
 }: {
   name: string;
   must?: boolean;
+  label?: string;
   keyword?: string;
   tips?: string;
   children?: ReactNode;
@@ -36,9 +39,9 @@ function Item({
     <li className="shadow-soft flex flex-col gap-2.5 rounded-2xl bg-white p-5">
       <div className="flex items-center gap-2">
         <span
-          className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-black ${must ? "bg-lemon text-ink" : "bg-ev-blue text-brand"}`}
+          className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-black ${must && !label ? "bg-lemon text-ink" : "bg-ev-blue text-brand"}`}
         >
-          {must ? "必ず用意" : "あると快適"}
+          {label ?? (must ? "必ず用意" : "あると快適")}
         </span>
         <h3 className="text-ink m-0 text-base font-black">{name}</h3>
       </div>
