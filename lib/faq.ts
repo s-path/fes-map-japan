@@ -41,7 +41,9 @@ export function festFaq(f: Fest, today: string): Faq[] {
   if (l) {
     out.push({
       q: `${f.name}にはどんなアーティストが出演しますか？`,
-      a: `${l.year}年は${lineupArtists(l).slice(0, 8).join("、")}などが出演しました。全出演者と最新の発表は公式サイトでご確認ください。`,
+      a: `${l.year}年は${lineupArtists(l).slice(0, 8).join("、")}など${
+        n.status === "scheduled" && n.year === String(l.year) ? "の出演が発表されています" : "が出演しました"
+      }。全出演者と最新の発表は公式サイトでご確認ください。`,
     });
   }
   out.push({

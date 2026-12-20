@@ -3,8 +3,8 @@ import Link from "next/link";
 import { Footer, Header } from "@/components/Header";
 import { ARTISTS } from "@/lib/lists";
 
-const title = "アーティストでさがす｜出演したロックフェス一覧";
-const description = "大型ロックフェスの主な出演者から、アーティストごとに出演したフェスを探せます。";
+const title = "アーティストでさがす｜出演ロックフェス一覧";
+const description = "ロックフェスの主な出演者から、アーティストごとに出演した・出演予定のフェスを探せます。";
 
 export const metadata: Metadata = {
   title,
@@ -24,7 +24,7 @@ export default function ArtistIndex() {
           <span className="font-display text-brand text-[44px] leading-none tracking-tight sm:text-6xl">ARTIST</span>
           <h1 className="text-ink m-0 text-2xl font-black sm:text-3xl">アーティストでさがす</h1>
           <p className="m-0 text-[15px] leading-[1.9]">
-            当サイトで主な出演者を載せている大型フェスの範囲で、アーティストごとに出演したフェスを一覧にしています（全
+            当サイトで主な出演者を載せているフェスの範囲で、アーティストごとに出演フェスを一覧にしています（全
             {ARTISTS.length}組）。
           </p>
         </header>
