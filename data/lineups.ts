@@ -364,6 +364,71 @@ export const LINEUPS: Record<string, Lineup[]> = {
       source: "https://www.musicman.co.jp/artist/757512",
     },
   ],
+  "rockin-on-sonic": [
+    {
+      year: 2027,
+      days: [
+        { day: "2027-01-09", artists: ["Bloc Party", "Dinosaur Jr.", "Kim Gordon", "Violet Grohl"] },
+        { day: "2027-01-10", artists: ["Suede", "Pale Waves", "Kula Shaker", "Dove Ellis"] },
+      ],
+      source: "https://realsound.jp/2026/09/post-2523918.html",
+    },
+  ],
+  "countdown-japan": [
+    {
+      year: 2026,
+      days: [
+        {
+          day: "2026-12-26",
+          artists: [
+            "ヨルシカ",
+            "ASIAN KUNG-FU GENERATION",
+            "LE SSERAFIM",
+            "櫻坂46",
+            "Da-iCE",
+            "Novelbright",
+            "オーイシマサヨシ",
+            "CANDY TUNE",
+          ],
+        },
+        {
+          day: "2026-12-27",
+          artists: ["SUPER BEAVER", "幾田りら", "西野カナ", "ZICO", "ハルカミライ", "四星球", "NEXZ", "IS:SUE"],
+        },
+        {
+          day: "2026-12-29",
+          artists: [
+            "SiM",
+            "稲葉浩志",
+            "初音ミク",
+            "TK from 凛として時雨",
+            "Suchmos",
+            "須田景凪",
+            "ヒトリエ",
+            "秋山黄色",
+          ],
+        },
+        {
+          day: "2026-12-30",
+          artists: [
+            "マカロニえんぴつ",
+            "中島健人",
+            "ano",
+            "ME:I",
+            "Little Glee Monster",
+            "SILENT SIREN",
+            "にしな",
+            "Ayumu Imazu",
+          ],
+        },
+        {
+          day: "2026-12-31",
+          artists: ["クリープハイプ", "なとり", "Paledusk", "Aimer", "女王蜂", "MUCC", "BLUE ENCOUNT", "Kroi"],
+        },
+      ],
+      source: "https://lp.p.pia.jp/article/news/516316/index.html",
+    },
+  ],
 };
 
 export const latestLineup = (slug: string): Lineup | undefined => LINEUPS[slug]?.[0];
