@@ -18,7 +18,7 @@ export type Fest = {
 };
 
 /** 掲載情報を最後に公式サイトなどで確認した日（週1回の確認で更新する） */
-export const LAST_CHECKED = "2026-12-21";
+export const LAST_CHECKED = "2026-12-28";
 
 export const REGIONS: Region[] = ["北海道", "東北", "関東", "中部", "近畿", "中国・四国", "九州・沖縄"];
 
@@ -217,7 +217,12 @@ export const FESTS: Fest[] = [
     venue: "千葉市蘇我スポーツ公園",
     format: "野外",
     size: "大",
-    dates: [...range("2026-09-12", "2026-09-13"), ...range("2026-09-19", "2026-09-21")],
+    dates: [
+      ...range("2026-09-12", "2026-09-13"),
+      ...range("2026-09-19", "2026-09-21"),
+      ...range("2027-09-11", "2027-09-12"),
+      ...range("2027-09-18", "2027-09-20"),
+    ],
     url: "https://rijfes.jp/",
   },
   {
@@ -229,7 +234,7 @@ export const FESTS: Fest[] = [
     venue: "ZOZOマリンスタジアム＆幕張メッセ",
     format: "野外＋屋内",
     size: "大",
-    dates: range("2026-08-14", "2026-08-16"),
+    dates: [...range("2026-08-14", "2026-08-16"), ...range("2027-08-21", "2027-08-22")],
     url: "https://www.summersonic.com/",
   },
   {
@@ -416,7 +421,7 @@ export const FESTS: Fest[] = [
     venue: "万博記念公園",
     format: "野外",
     size: "大",
-    dates: range("2026-08-14", "2026-08-16"),
+    dates: [...range("2026-08-14", "2026-08-16"), ...range("2027-08-21", "2027-08-22")],
     url: "https://www.summersonic.com/",
   },
   {
@@ -500,7 +505,7 @@ export const FESTS: Fest[] = [
     venue: "出島メッセ長崎",
     format: "屋内",
     size: "中",
-    dates: range("2026-12-05", "2026-12-06"),
+    dates: [...range("2026-12-05", "2026-12-06"), ...range("2027-12-04", "2027-12-05")],
     note: "SHANK主催",
   },
   {
