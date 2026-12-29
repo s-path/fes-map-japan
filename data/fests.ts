@@ -1,4 +1,4 @@
-// 掲載フェスのデータ（ロックフェス候補リストの「掲載」39件）
+// 掲載フェスのデータ
 // dates は分かっている開催日（YYYY-MM-DD）。未確定のフェスは空配列。
 
 export type Region = "北海道" | "東北" | "関東" | "中部" | "近畿" | "中国・四国" | "九州・沖縄";
@@ -15,6 +15,8 @@ export type Fest = {
   dates: string[];
   url?: string;
   note?: string;
+  /** 公式の告知を読めず、未発表と言い切れないフェス（タイトルに「未発表」と出さない） */
+  unconfirmed?: true;
 };
 
 /** 掲載情報を最後に公式サイトなどで確認した日（週1回の確認で更新する） */
@@ -131,6 +133,7 @@ export const FESTS: Fest[] = [
     format: "野外",
     size: "中",
     dates: range("2026-08-29", "2026-08-30"),
+    unconfirmed: true,
   },
   {
     slug: "live-azuma",
@@ -194,6 +197,19 @@ export const FESTS: Fest[] = [
     size: "中",
     dates: range("2026-10-10", "2026-10-11"),
     url: "https://event.spaceshower.jp/gfest/",
+  },
+  {
+    slug: "domannaka",
+    name: "DOMANNAKA",
+    pref: "群馬",
+    region: "関東",
+    period: "3月下旬",
+    venue: "碓氷峠の森公園（峠の湯）",
+    format: "野外",
+    size: "中",
+    dates: range("2027-03-20"),
+    url: "https://dom-annaka.jp/",
+    note: "安中市民が中心の実行委員会が2026年に始めたフェス。2027年が2回目",
   },
   {
     slug: "viva-la-rock",
@@ -287,6 +303,43 @@ export const FESTS: Fest[] = [
     note: "Hi-STANDARD主催",
   },
   {
+    slug: "hype-like-it",
+    name: "Hype Like it!",
+    pref: "千葉",
+    region: "関東",
+    period: "1月下旬",
+    venue: "幕張メッセ国際展示場1〜3ホール",
+    format: "屋内",
+    size: "大",
+    dates: range("2027-01-23", "2027-01-24"),
+    url: "https://xhl-music.com/feature/hypelikeit",
+  },
+  {
+    slug: "bukurock",
+    name: "ブクロック!フェスティバル 幕張",
+    pref: "千葉",
+    region: "関東",
+    period: "2月",
+    venue: "幕張メッセ国際展示場1〜3ホール",
+    format: "屋内",
+    size: "大",
+    dates: range("2027-02-11"),
+    url: "https://ldandk.com/bukurock/",
+    note: "池袋のライブハウス Adm から始まったフェス。幕張メッセでは初開催",
+  },
+  {
+    slug: "tsutarock",
+    name: "ツタロックフェス",
+    pref: "千葉",
+    region: "関東",
+    period: "3月下旬",
+    venue: "幕張メッセ国際展示場1〜4ホール",
+    format: "屋内",
+    size: "大",
+    dates: range("2027-03-20", "2027-03-21"),
+    url: "https://cemusiccreative.com/tsutarock2027",
+  },
+  {
     slug: "rockin-on-sonic",
     name: "rockin'on sonic",
     pref: "東京",
@@ -358,6 +411,18 @@ export const FESTS: Fest[] = [
     dates: range("2026-02-07", "2026-02-08"),
     url: "https://blarefest.com/",
     note: "coldrain主催。不定期開催",
+  },
+  {
+    slug: "rumble-jag",
+    name: "RUMBLE×JAG",
+    pref: "愛知",
+    region: "中部",
+    period: "3月中旬",
+    venue: "Aichi Sky Expo 展示ホールA",
+    format: "屋内",
+    size: "大",
+    dates: range("2027-03-13", "2027-03-14"),
+    url: "https://rumble-jag.jp/",
   },
   {
     slug: "fest-inazuma",
@@ -438,6 +503,31 @@ export const FESTS: Fest[] = [
     note: "2026年は入場無料のチャリティーとして開催。2027年は有料の優先入場券が発売されています",
   },
   {
+    slug: "mega-vegas",
+    name: "MEGA VEGAS",
+    pref: "兵庫",
+    region: "近畿",
+    period: "3月下旬",
+    venue: "神戸ワールド記念ホール",
+    format: "屋内",
+    size: "中",
+    dates: range("2027-03-20", "2027-03-21"),
+    url: "https://megavegas.jp/",
+    note: "Fear, and Loathing in Las Vegas が主催し、2日間とも出演",
+  },
+  {
+    slug: "eight-ball",
+    name: "EIGHT BALL FESTIVAL",
+    pref: "岡山",
+    region: "中国・四国",
+    period: "3月下旬",
+    venue: "コンベックス岡山",
+    format: "屋内",
+    size: "中",
+    dates: range("2027-03-27", "2027-03-28"),
+    url: "https://eightballfestival.jp/",
+  },
+  {
     slug: "wild-bunch",
     name: "WILD BUNCH FEST.",
     pref: "山口",
@@ -460,6 +550,19 @@ export const FESTS: Fest[] = [
     size: "大",
     dates: range("2026-08-22", "2026-08-23"),
     url: "https://www.monsterbash.jp/",
+  },
+  {
+    slug: "fukuoka-music-fes",
+    name: "FUKUOKA MUSIC FES.",
+    pref: "福岡",
+    region: "九州・沖縄",
+    period: "1月下旬",
+    venue: "みずほPayPayドーム福岡",
+    format: "屋内",
+    size: "大",
+    dates: range("2027-01-30", "2027-01-31"),
+    url: "https://fukuokamusic-fes.com/2027/index.html",
+    note: "アイドルも出る混合フェス。通称は福フェス",
   },
   {
     slug: "number-shot",
@@ -591,6 +694,17 @@ export function formatYearDates(dates: string[], y: string, withDow = false): st
     .join("、");
 }
 
+/**
+ * 紹介文に使う開催時期。過去の開催日が載っているか、日程が未発表なら「例年7月下旬」、
+ * これから開く年の日程しか載っていないフェスは、毎年と言い切らずに「2027年3月20日」とする
+ */
+export function heldWhen(f: Fest, today: string): string {
+  const n = nextEdition(f.dates, today);
+  return n.status === "scheduled" && pastYears(f.dates, today).length === 0
+    ? formatYearDates(n.dates, n.year)
+    : `例年${f.period}`;
+}
+
 /** 開催日を年ごとに「2026年7月24日〜26日」「2026年9月12日〜13日、19日〜21日」の形にする（新しい年が先） */
 export function formatDatesByYear(f: Fest): string[] {
   const years = [...new Set(f.dates.map((d) => d.slice(0, 4)))].sort().reverse();
@@ -638,6 +752,19 @@ export function nextEdition(dates: string[], today: string): NextEdition {
     dates: dates.filter((d) => d.startsWith(year)).sort(),
     daysUntil: daysBetween(today, next),
   };
+}
+
+/** 次回の日程が未発表のとき、発表を待っている年（毎年は開かれないフェスは undefined） */
+export function waitingYear(f: Fest, today: string): string | undefined {
+  if (
+    f.unconfirmed ||
+    f.dates.length === 0 ||
+    f.period.includes("不定期") ||
+    nextEdition(f.dates, today).status === "scheduled"
+  )
+    return;
+  const last = Number(f.dates.toSorted()[f.dates.length - 1].slice(0, 4));
+  return String(Math.max(last + 1, Number(today.slice(0, 4))));
 }
 
 /** 「本日開催」「あと12日」 */

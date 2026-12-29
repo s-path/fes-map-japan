@@ -9,7 +9,18 @@ import { NearbyHotels } from "@/components/NearbyHotels";
 import { CountdownBadge, NextDateFact } from "@/components/NextDate";
 import { TicketBox } from "@/components/TicketBox";
 import { ACCESS, mapSearchUrl } from "@/data/access";
-import { FESTS, type Fest, formatYearDates, getFest, LAST_CHECKED, nextEdition, pastYears } from "@/data/fests";
+import {
+  FESTS,
+  type Fest,
+  formatMonthDay,
+  formatYearDates,
+  getFest,
+  heldWhen,
+  LAST_CHECKED,
+  nextEdition,
+  pastYears,
+  waitingYear,
+} from "@/data/fests";
 import { latestLineup, lineupArtists } from "@/data/lineups";
 import { currentTickets } from "@/data/tickets";
 import { articlesForFest } from "@/lib/articles";
@@ -34,11 +45,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const f = getFest(slug);
   if (!f) return {};
-  // タイトルに次回（未発表なら直近）の年を入れる
-  const n = nextEdition(f.dates, todayJst());
+  // タイトルに次回の年を入れる。日程が未発表なら「2027の日程は未発表」、毎年ではないフェスは直近の年
+  const today = todayJst();
+  const n = nextEdition(f.dates, today);
+  const waiting = waitingYear(f, today);
   const year = n.status === "scheduled" ? n.year : (f.dates.toSorted().at(-1)?.slice(0, 4) ?? "");
-  const what = currentTickets(f.slug, f.dates, todayJst()) ? "日程・チケット・アクセス" : "日程・アクセス・会場";
-  const title = `${f.name}${year ? ` ${year}` : ""}（${f.pref}）の${what}`;
+  const what = currentTickets(f.slug, f.dates, today) ? "日程・チケット・アクセス" : "日程・アクセス・会場";
+  const title = waiting
+    ? `${f.name} ${waiting}の日程は未発表（${f.pref}・例年${f.period}）｜会場・アクセス`
+    : `${f.name}${year ? ` ${year}` : ""}（${f.pref}）の${what}`;
   const description = festDescription(f);
   return {
     title,
@@ -51,9 +66,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 function festDescription(f: Fest) {
   const l = latestLineup(f.slug);
   const who = l ? `${l.year}年は${lineupArtists(l).slice(0, 3).join("、")}らが出演。` : "";
-  const ticket = currentTickets(f.slug, f.dates, todayJst()) ? "チケットの料金と受付期間・" : "";
+  const today = todayJst();
+  const ticket = currentTickets(f.slug, f.dates, today) ? "チケットの料金と受付期間・" : "";
   const what = `日程・${ticket}${l ? "出演者・" : ""}会場・アクセス・周辺の宿`;
-  return `${f.name}は例年${f.period}に${f.pref}の${f.venue}で開催されるロックフェスです。${who}${what}をまとめています。`;
+  const waiting = waitingYear(f, today);
+  const status = waiting
+    ? `${waiting}年の日程はまだ発表されていません（${formatMonthDay(LAST_CHECKED, false)}確認）。`
+    : "";
+  return `${status}${f.name}は${heldWhen(f, today)}に${f.pref}の${f.venue}で開催されるロックフェスです。${who}${what}をまとめています。`;
 }
 
 const WRAP = "mx-auto max-w-[1280px] px-4 sm:px-10";
@@ -99,7 +119,7 @@ export default async function FestPage({ params }: Props) {
         type="application/ld+json"
         // biome-ignore lint/security/noDangerouslySetInnerHtml: 自前のデータから作る構造化データ（< はエスケープ済み）
         dangerouslySetInnerHTML={{
-          __html: toJsonLd([...festEventsJsonLd(f, festDescription(f)), breadcrumbJsonLd(f), faqJsonLd(faqs)]),
+          __html: toJsonLd([...festEventsJsonLd(f, festDescription(f), today), breadcrumbJsonLd(f), faqJsonLd(faqs)]),
         }}
       />
       <Header />
@@ -140,7 +160,7 @@ export default async function FestPage({ params }: Props) {
             {f.name}
           </h1>
           <p className="m-0 mb-[22px] max-w-[560px] text-base leading-[1.8]">
-            例年{f.period}に{f.pref}の{f.venue}で開催されるロックフェス。
+            {heldWhen(f, today)}に{f.pref}の{f.venue}で開催されるロックフェス。
             {f.note ? `${f.note}。` : ""}
           </p>
           {features.length > 0 && (

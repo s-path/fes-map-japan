@@ -1,7 +1,7 @@
 // 「県別」「月別」「形式別」「アーティスト別」の一覧ページ用のデータ。すべて data/ のフェス情報から作る。
 
 import { FESTS, type Fest } from "@/data/fests";
-import { LINEUPS } from "@/data/lineups";
+import { creditNames, LINEUPS } from "@/data/lineups";
 import { PREF_CODE } from "./hotels";
 
 const PREF_FULL: Record<string, string> = { 北海道: "北海道", 東京: "東京都", 京都: "京都府", 大阪: "大阪府" };
@@ -68,7 +68,8 @@ export const ARTISTS: ArtistEntry[] = (() => {
     for (const l of lineups) {
       const byArtist = new Map<string, string[]>();
       for (const d of l.days) {
-        for (const a of d.artists) byArtist.set(a, [...(byArtist.get(a) ?? []), ...(d.day ? [d.day] : [])]);
+        for (const a of d.artists.flatMap(creditNames))
+          byArtist.set(a, [...(byArtist.get(a) ?? []), ...(d.day ? [d.day] : [])]);
       }
       for (const [name, days] of byArtist) {
         const key = artistSlug(name);

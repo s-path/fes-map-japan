@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { ArticleLinks } from "@/components/Article";
 import { FestCards, LinkChips, ListPage } from "@/components/FestList";
+import { articlesForFests } from "@/lib/articles";
 import { todayJst } from "@/lib/date";
 import { getMonth, MONTHS } from "@/lib/lists";
 
@@ -34,6 +36,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function MonthPage({ params }: Props) {
   const t = texts((await params).month);
   if (!t) notFound();
+  const articles = articlesForFests(t.m.fests.map((f) => f.slug));
   return (
     <ListPage
       path={`/month/${t.m.month}`}
@@ -44,6 +47,12 @@ export default async function MonthPage({ params }: Props) {
       fests={t.m.fests}
     >
       <FestCards fests={t.m.fests} today={todayJst()} />
+      {articles.length > 0 && (
+        <section className="flex flex-col gap-3">
+          <h2 className="text-ink m-0 text-lg font-black">これらのフェスの記事</h2>
+          <ArticleLinks articles={articles} />
+        </section>
+      )}
       <LinkChips
         heading="ほかの月"
         links={MONTHS.map((x) => ({

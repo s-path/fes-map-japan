@@ -33,6 +33,7 @@ export const PREF_CODE: Record<string, string> = {
   京都: "kyoto",
   大阪: "osaka",
   兵庫: "hyogo",
+  岡山: "okayama",
   山口: "yamaguchi",
   香川: "kagawa",
   福岡: "fukuoka",
@@ -81,6 +82,14 @@ const HOTEL_KEYWORD: Record<string, string> = {
   "sky-jamboree": "長崎",
   "blaze-up-nagasaki": "長崎駅",
   "1chance": "熊本",
+  "hype-like-it": "幕張",
+  bukurock: "幕張",
+  tsutarock: "幕張",
+  domannaka: "安中",
+  "rumble-jag": "常滑",
+  "mega-vegas": "三宮",
+  "eight-ball": "岡山駅",
+  "fukuoka-music-fes": "博多",
 };
 
 export type Hotel = {

@@ -14,9 +14,9 @@ function texts(slug: string) {
   if (!a) return undefined;
   const years = [...new Set(a.shows.map((s) => s.year))].sort();
   const title = `${a.name}の出演ロックフェス（${years.join("・")}年）`;
-  const description = `${a.name}が${years.join("・")}年に出演した・出演予定のロックフェス（${a.shows
-    .map((s) => s.fest.name)
-    .join("、")}）と、各フェスの次回日程・会場をまとめています。`;
+  const description = `${a.name}が${years.join("・")}年に出演した・出演予定のロックフェス（${[
+    ...new Set(a.shows.map((s) => s.fest.name)),
+  ].join("、")}）と、各フェスの次回日程・会場をまとめています。`;
   return { a, title, description };
 }
 
