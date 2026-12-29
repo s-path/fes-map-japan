@@ -560,6 +560,11 @@ export function toRuns(dates: string[]): string[][] {
 const DOW = ["日", "月", "火", "水", "木", "金", "土"];
 const dowOf = (date: string) => DOW[new Date(`${date}T00:00:00Z`).getUTCDay()];
 
+/** 「1月7日（木）」 */
+export function formatMonthDay(date: string, withDow = true): string {
+  return `${Number(date.slice(5, 7))}月${Number(date.slice(8, 10))}日${withDow ? `（${dowOf(date)}）` : ""}`;
+}
+
 /** date から見て target が何日後か（同じ日なら 0） */
 export function daysBetween(date: string, target: string): number {
   return Math.round((Date.parse(`${target}T00:00:00Z`) - Date.parse(`${date}T00:00:00Z`)) / 86400000);

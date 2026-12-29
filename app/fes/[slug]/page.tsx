@@ -7,9 +7,11 @@ import { Footer, Header } from "@/components/Header";
 import { LineupBox } from "@/components/LineupBox";
 import { NearbyHotels } from "@/components/NearbyHotels";
 import { CountdownBadge, NextDateFact } from "@/components/NextDate";
+import { TicketBox } from "@/components/TicketBox";
 import { ACCESS, mapSearchUrl } from "@/data/access";
 import { FESTS, type Fest, formatYearDates, getFest, LAST_CHECKED, nextEdition, pastYears } from "@/data/fests";
 import { latestLineup, lineupArtists } from "@/data/lineups";
+import { currentTickets } from "@/data/tickets";
 import { articlesForFest } from "@/lib/articles";
 import { todayJst } from "@/lib/date";
 import { faqJsonLd, festFaq } from "@/lib/faq";
@@ -35,7 +37,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // タイトルに次回（未発表なら直近）の年を入れる
   const n = nextEdition(f.dates, todayJst());
   const year = n.status === "scheduled" ? n.year : (f.dates.toSorted().at(-1)?.slice(0, 4) ?? "");
-  const title = `${f.name}${year ? ` ${year}` : ""}（${f.pref}）の日程・アクセス・会場`;
+  const what = currentTickets(f.slug, f.dates, todayJst()) ? "日程・チケット・アクセス" : "日程・アクセス・会場";
+  const title = `${f.name}${year ? ` ${year}` : ""}（${f.pref}）の${what}`;
   const description = festDescription(f);
   return {
     title,
@@ -48,7 +51,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 function festDescription(f: Fest) {
   const l = latestLineup(f.slug);
   const who = l ? `${l.year}年は${lineupArtists(l).slice(0, 3).join("、")}らが出演。` : "";
-  const what = l ? "日程・出演者・会場・アクセス・周辺の宿" : "日程・会場・アクセス・周辺の宿";
+  const ticket = currentTickets(f.slug, f.dates, todayJst()) ? "チケットの料金と受付期間・" : "";
+  const what = `日程・${ticket}${l ? "出演者・" : ""}会場・アクセス・周辺の宿`;
   return `${f.name}は例年${f.period}に${f.pref}の${f.venue}で開催されるロックフェスです。${who}${what}をまとめています。`;
 }
 
@@ -178,6 +182,7 @@ export default async function FestPage({ params }: Props) {
 
       <div className={`${WRAP} mt-6 grid grid-cols-1 items-start gap-5 lg:grid-cols-[2fr_1fr]`}>
         <div className="flex flex-col gap-5">
+          <TicketBox slug={f.slug} dates={f.dates} today={today} />
           <LineupBox fest={f} />
           <div className={BOX}>
             <h2 className="text-ink m-0 mb-3 text-lg font-black">アクセス</h2>
