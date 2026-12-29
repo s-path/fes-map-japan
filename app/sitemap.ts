@@ -9,6 +9,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: SITE_URL, changeFrequency: "weekly", priority: 1 },
     { url: `${SITE_URL}/privacy`, changeFrequency: "yearly", priority: 0.2 },
     { url: `${SITE_URL}/compare`, changeFrequency: "monthly", priority: 0.4 },
+    { url: `${SITE_URL}/tickets`, changeFrequency: "daily", priority: 0.8 },
     { url: `${SITE_URL}/guide`, changeFrequency: "monthly", priority: 0.6 },
     ...allArticles().map((x) => ({
       url: `${SITE_URL}${x.url}`,

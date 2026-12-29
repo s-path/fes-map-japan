@@ -6,6 +6,7 @@ import { LogoMark } from "./Logo";
 const NAV = [
   { href: "/#map", label: "地図でさがす" },
   { href: "/#calendar", label: "カレンダー" },
+  { href: "/tickets", label: "チケット" },
   { href: "/#big", label: "大型フェス" },
   { href: "/#area", label: "地方でさがす" },
   { href: "/guide", label: "準備ガイド" },
