@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Fest } from "@/data/fests";
-import { latestLineup } from "@/data/lineups";
+import { creditNames, latestLineup } from "@/data/lineups";
 import { artistSlug } from "@/lib/lists";
 
 const WEEK = ["日", "月", "火", "水", "木", "金", "土"];
@@ -24,7 +24,7 @@ export function LineupBox({ fest: f }: { fest: Fest }) {
               {d.artists.map((a) => (
                 <li key={a}>
                   <Link
-                    href={`/artist/${artistSlug(a)}`}
+                    href={`/artist/${artistSlug(creditNames(a)[0])}`}
                     className="bg-surface text-ink hover:text-brand inline-block rounded-full px-3 py-1 text-sm font-bold no-underline"
                   >
                     {a}

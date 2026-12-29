@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArticleLinks } from "@/components/Article";
 import { FesCalendar } from "@/components/FesCalendar";
 import { FesFinder, type FinderItem } from "@/components/FesFinder";
 import { FesMap } from "@/components/FesMap";
@@ -7,6 +8,7 @@ import { NextDateShort } from "@/components/NextDate";
 import { OpenTickets } from "@/components/TicketBox";
 import { BIG_FEST_SLUGS, FESTS, type Fest, getFest, REGIONS } from "@/data/fests";
 import { LINEUPS, lineupArtists } from "@/data/lineups";
+import { homeArticles } from "@/lib/articles";
 import { todayJst } from "@/lib/date";
 import { enFont } from "@/lib/fonts";
 import { MONTHS, PREFS, TYPES } from "@/lib/lists";
@@ -139,6 +141,16 @@ export default function Home() {
             </Link>
           ))}
         </div>
+      </section>
+
+      <section id="guide" className={SECTION}>
+        <SectionHead en="GUIDE" jp="フェスの特集と準備ガイド" />
+        <ArticleLinks articles={homeArticles(today)} />
+        <p className="m-0 mt-5">
+          <Link href="/guide" className="text-brand text-[15px] font-bold">
+            記事をすべて見る →
+          </Link>
+        </p>
       </section>
 
       <section id="area" className={SECTION}>

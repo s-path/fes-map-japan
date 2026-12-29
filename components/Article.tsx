@@ -243,3 +243,24 @@ export function ArticleCards({ articles }: { articles: Article[] }) {
     </ul>
   );
 }
+
+/** 記事へのリンクのまとまり（トップや一覧ページ用。題名だけの小さいカード） */
+export function ArticleLinks({ articles }: { articles: Article[] }) {
+  return (
+    <ul className="m-0 grid list-none grid-cols-1 gap-3 p-0 sm:grid-cols-2 lg:grid-cols-3">
+      {articles.map((a) => (
+        <li key={a.url}>
+          <Link
+            href={a.url}
+            className="shadow-soft hover:shadow-lift flex h-full flex-col items-start gap-2 rounded-2xl bg-white px-5 py-4 no-underline transition hover:-translate-y-0.5"
+          >
+            <span className="bg-surface text-body rounded-full px-2 py-0.5 text-xs font-bold">
+              {KIND_LABEL[a.kind]}
+            </span>
+            <span className="text-ink text-[15px] leading-[1.6] font-black">{a.title}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
