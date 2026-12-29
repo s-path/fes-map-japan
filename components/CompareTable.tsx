@@ -53,7 +53,7 @@ export function CompareTable({ items, today: initial }: { items: CompareItem[]; 
         return n.status === "scheduled" ? formatYearDates(n.dates, n.year, true) : `未発表（例年${f.period}）`;
       },
     },
-    { label: "例年の時期", value: (f) => f.period },
+    { label: "開催の時期", value: (f) => f.period },
     { label: "都道府県", value: (f) => `${f.pref}（${f.region}）` },
     { label: "会場", value: (f) => f.venue },
     { label: "形式", value: (f) => f.format },

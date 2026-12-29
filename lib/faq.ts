@@ -16,7 +16,7 @@ export function festFaq(f: Fest, today: string): Faq[] {
     q: `${f.name}はいつ開催されますか？`,
     a:
       n.status === "scheduled"
-        ? `次回は${formatYearDates(n.dates, n.year, true)}の開催です。例年${f.period}に開かれています。`
+        ? `次回は${formatYearDates(n.dates, n.year, true)}の開催です。${past.length > 0 ? `例年${f.period}に開かれています。` : ""}`
         : `次回の日程はまだ発表されていません。例年${f.period}に開かれています${past[0] ? `（前回は${formatYearDates(f.dates, past[0])}）` : ""}。発表され次第、このページを更新します。`,
   });
   out.push({

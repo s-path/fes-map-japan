@@ -7,8 +7,10 @@ export type Sale = {
   method?: "先着" | "抽選";
   /** 受付開始日（YYYY-MM-DD） */
   start: string;
-  /** 受付の締め切り。画面に「23:59まで」と出すので、時刻が違うときは note に書く。公式に締め切りがなければ省略 */
+  /** 受付の締め切り（YYYY-MM-DD）。公式に締め切りがなければ省略 */
   end?: string;
+  /** 締め切りの時刻。省略したら 23:59 */
+  endTime?: string;
   note?: string;
 };
 
@@ -122,6 +124,86 @@ export const TICKETS: Record<string, Tickets> = {
       },
     ],
     source: "https://rockinonsonic.com/tickets",
+    checkedAt: "2026-12-29",
+  },
+  "hype-like-it": {
+    year: "2027",
+    prices: ["1日券 11,000円（21歳以下 8,800円・こども 3,300円）", "2日通し券は売り切れ"],
+    sales: [{ name: "一般発売", start: "2026-11-21" }],
+    source: "https://xhl-music.com/feature/hypelikeit",
+    checkedAt: "2026-12-29",
+  },
+  "fukuoka-music-fes": {
+    year: "2027",
+    prices: [
+      "スタンダードシート 10,800円（2日通し 21,000円）",
+      "ゆったりシート 12,800円",
+      "カウンター付きシート 13,800円",
+      "ボックスファイブシート 1人14,000円（5枚セット）",
+      "ダイヤモンドシート 25,000円",
+    ],
+    sales: [
+      {
+        name: "一般発売",
+        start: "2026-12-26",
+        note: "前方スタンディングエリアの抽選に申し込めるのは、1月11日（月）までに買った人だけ",
+      },
+    ],
+    source: "https://fukuokamusic-fes.com/2027/index.html#tickets",
+    checkedAt: "2026-12-29",
+  },
+  bukurock: {
+    year: "2027",
+    prices: ["一般 11,000円", "22歳以下 9,500円", "6歳未満は無料（保護者同伴）"],
+    sales: [{ name: "一般発売", start: "2026-11-14" }],
+    source: "https://ldandk.com/bukurock/#ticket",
+    checkedAt: "2026-12-29",
+  },
+  "rumble-jag": {
+    year: "2027",
+    prices: ["1日券 11,000円（グッズ付き 13,000円）", "2日券 20,000円（グッズ付き 22,000円）"],
+    sales: [{ name: "オフィシャル最終先行", method: "抽選", start: "2026-12-18", end: "2027-01-11" }],
+    source: "https://rumble-jag.jp/ticket",
+    checkedAt: "2026-12-29",
+  },
+  tsutarock: {
+    year: "2027",
+    prices: ["1日券 一般12,500円・18歳以下9,500円", "2日券 一般22,000円・18歳以下17,000円"],
+    sales: [{ name: "オフィシャル2次先行", method: "抽選", start: "2026-12-25", end: "2027-01-04" }],
+    source: "https://cemusiccreative.com/tsutarock2027",
+    checkedAt: "2026-12-29",
+  },
+  "mega-vegas": {
+    year: "2027",
+    prices: ["1日券 11,500円", "2日券 22,000円", "VIP席 1日28,000円・2日54,000円"],
+    sales: [{ name: "公式WEB先行 第4次", method: "抽選", start: "2026-12-20", end: "2027-01-03" }],
+    source: "https://megavegas.jp/",
+    checkedAt: "2026-12-29",
+  },
+  domannaka: {
+    year: "2027",
+    prices: [
+      "入場券（通行手形） 8,000円",
+      "小学生以下は保護者1人につき1人まで無料",
+      "トロッコ乗車券 片道1,500円（別売り）",
+    ],
+    sales: [
+      {
+        name: "一般販売",
+        start: "2026-12-27",
+        end: "2027-03-16",
+        endTime: "18:00",
+        note: "イープラスの締め切りです。チケットぴあとローソンチケットは3月11日（木）まで。枚数限定",
+      },
+    ],
+    source: "https://dom-annaka.jp/ticket/",
+    checkedAt: "2026-12-29",
+  },
+  "eight-ball": {
+    year: "2027",
+    prices: ["1日券 9,500円", "2日通し券 17,500円"],
+    sales: [{ name: "オフィシャル先行", method: "先着", start: "2026-12-11", end: "2027-02-01" }],
+    source: "https://eightballfestival.jp/tickets/",
     checkedAt: "2026-12-29",
   },
 };

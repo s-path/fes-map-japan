@@ -15,6 +15,7 @@ import {
   formatMonthDay,
   formatYearDates,
   getFest,
+  heldWhen,
   LAST_CHECKED,
   nextEdition,
   pastYears,
@@ -72,7 +73,7 @@ function festDescription(f: Fest) {
   const status = waiting
     ? `${waiting}年の日程はまだ発表されていません（${formatMonthDay(LAST_CHECKED, false)}確認）。`
     : "";
-  return `${status}${f.name}は例年${f.period}に${f.pref}の${f.venue}で開催されるロックフェスです。${who}${what}をまとめています。`;
+  return `${status}${f.name}は${heldWhen(f, today)}に${f.pref}の${f.venue}で開催されるロックフェスです。${who}${what}をまとめています。`;
 }
 
 const WRAP = "mx-auto max-w-[1280px] px-4 sm:px-10";
@@ -159,7 +160,7 @@ export default async function FestPage({ params }: Props) {
             {f.name}
           </h1>
           <p className="m-0 mb-[22px] max-w-[560px] text-base leading-[1.8]">
-            例年{f.period}に{f.pref}の{f.venue}で開催されるロックフェス。
+            {heldWhen(f, today)}に{f.pref}の{f.venue}で開催されるロックフェス。
             {f.note ? `${f.note}。` : ""}
           </p>
           {features.length > 0 && (
