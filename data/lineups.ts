@@ -429,6 +429,278 @@ export const LINEUPS: Record<string, Lineup[]> = {
       source: "https://lp.p.pia.jp/article/news/516316/index.html",
     },
   ],
+  "hype-like-it": [
+    {
+      year: 2027,
+      days: [
+        {
+          day: "2027-01-23",
+          artists: [
+            "KANA-BOON",
+            "Saucy Dog",
+            "フレデリック",
+            "go!go!vanillas",
+            "Chevon",
+            "WurtS",
+            "Laura day romance",
+            "TENDOUJI",
+            "the奥歯's",
+          ],
+        },
+        {
+          day: "2027-01-24",
+          artists: [
+            "THE ORAL CIGARETTES",
+            "ハルカミライ",
+            "10-FEET",
+            "04 Limited Sazabys",
+            "BLUE ENCOUNT",
+            "HEY-SMITH",
+            "SPARK!!SOUND!!SHOW!!",
+            "Wienners",
+            "DENIMS",
+            "LITE",
+          ],
+        },
+      ],
+      source: "https://xhl-music.com/feature/hypelikeit",
+    },
+  ],
+  "fukuoka-music-fes": [
+    {
+      year: 2027,
+      days: [
+        {
+          day: "2027-01-30",
+          artists: [
+            "アイナ・ジ・エンド",
+            "[Alexandros]",
+            "Suchmos",
+            "Chevon",
+            "SIX LOUNGE",
+            "Tele",
+            "Novelbright",
+            "04 Limited Sazabys",
+            "BLUE ENCOUNT",
+            "MAZZEL",
+            "ヤバイTシャツ屋さん",
+            "WurtS",
+          ],
+        },
+        {
+          day: "2027-01-31",
+          artists: [
+            "Aooo",
+            "indigo la End",
+            "Wienners",
+            "Kis-My-Ft2",
+            "CLAN QUEEN",
+            "Saucy Dog",
+            "櫻坂46",
+            "ねぐせ。",
+            "フレデリック",
+            "My Hair is Bad",
+            "マカロニえんぴつ",
+            "マルシィ",
+          ],
+        },
+      ],
+      source: "https://fukuokamusic-fes.com/2027/index.html",
+    },
+  ],
+  bukurock: [
+    {
+      year: 2027,
+      days: [
+        {
+          day: "2027-02-11",
+          artists: [
+            "バックドロップシンデレラ",
+            "10-FEET",
+            "G-FREAK FACTORY",
+            "ROTTENGRAFFTY",
+            "氣志團",
+            "筋肉少女帯",
+            "サバシスター",
+            "dustbox",
+            "HAWAIIAN6",
+            "花冷え。",
+            "Wienners",
+            "忘れらんねえよ",
+            "超能力戦士ドリアン",
+            "セックスマシーン！！",
+            "THE CHERRY COKE$",
+          ],
+        },
+      ],
+      source: "https://ldandk.com/bukurock/",
+    },
+  ],
+  "rumble-jag": [
+    {
+      year: 2027,
+      days: [
+        {
+          day: "2027-03-13",
+          artists: [
+            "マキシマム ザ ホルモン",
+            "04 Limited Sazabys",
+            "Age Factory",
+            "ENTH",
+            "G-FREAK FACTORY",
+            "go!go!vanillas",
+            "KNOSIS",
+            "KOTORI",
+            "Maki",
+            "SAND",
+            "SIX LOUNGE",
+            "SPARK!!SOUND!!SHOW!!",
+            "花冷え。",
+            "Wienners",
+          ],
+        },
+        {
+          day: "2027-03-14",
+          artists: [
+            "Ken Yokoyama",
+            "Dragon Ash",
+            "CRYSTAL LAKE",
+            "dustbox",
+            "envy",
+            "HAWAIIAN6",
+            "KUZIRA",
+            "Paledusk",
+            "ROTTENGRAFFTY",
+            "SHANK",
+            "SNAIL RAMP",
+            "ヤバイTシャツ屋さん",
+            "HUSKING BEE",
+          ],
+        },
+      ],
+      source: "https://rumble-jag.jp/",
+    },
+  ],
+  tsutarock: [
+    {
+      // 第2弾までの発表（2026年12月）
+      year: 2027,
+      days: [
+        {
+          day: "2027-03-20",
+          artists: [
+            "マルシィ",
+            "WurtS",
+            "ねぐせ。",
+            "ブランデー戦記",
+            "レトロリロン",
+            "Dannie May",
+            "Sunny Girl",
+            "ジ・エンプティ",
+            "the paddles",
+            "名誉伝説",
+            "Arakezuri",
+          ],
+        },
+        {
+          day: "2027-03-21",
+          artists: [
+            "go!go!vanillas",
+            "This is LAST",
+            "Wienners",
+            "CLAN QUEEN",
+            "bokula.",
+            "アルステイク",
+            "the奥歯's",
+            "Cloudy",
+            "ちゃくら",
+            "reGretGirl",
+          ],
+        },
+      ],
+      source: "https://skream.jp/news/2026/12/tsutarock_2027_2nd_lineup.php",
+    },
+  ],
+  "mega-vegas": [
+    {
+      // 2026年12月29日までの発表
+      year: 2027,
+      days: [
+        {
+          day: "2027-03-20",
+          artists: ["Fear, and Loathing in Las Vegas", "10-FEET", "ヤバイTシャツ屋さん", "サバシスター", "iLiFE!"],
+        },
+        {
+          day: "2027-03-21",
+          artists: ["Fear, and Loathing in Las Vegas", "coldrain", "Chevon", "花冷え。", "RAISE A SUILEN"],
+        },
+      ],
+      source: "https://megavegas.jp/",
+    },
+  ],
+  domannaka: [
+    {
+      // 第2弾までの発表
+      year: 2027,
+      days: [
+        {
+          day: "2027-03-20",
+          artists: [
+            "G-FREAK FACTORY",
+            "ROTTENGRAFFTY",
+            "dustbox",
+            "SCAFULL KING",
+            "田原“104”洋",
+            "上原梅弦",
+            "小池潔宗",
+            "櫻井里花",
+            "清水家",
+            "ドマンナカーズ",
+          ],
+        },
+      ],
+      source: "https://dom-annaka.jp/",
+    },
+  ],
+  "eight-ball": [
+    {
+      // 第1弾発表（2026年12月11日）の20組
+      year: 2027,
+      days: [
+        {
+          day: "2027-03-27",
+          artists: [
+            "緑黄色社会",
+            "秦 基博",
+            "ヤバイTシャツ屋さん",
+            "04 Limited Sazabys",
+            "G-FREAK FACTORY",
+            "yutori",
+            "NELKE",
+            "Broken my toybox",
+            "カライドスコープ",
+            "ジ・エンプティ",
+          ],
+        },
+        {
+          day: "2027-03-28",
+          artists: [
+            "10-FEET",
+            "MONOEYES",
+            "SHANK",
+            "四星球",
+            "Age Factory",
+            "KUZIRA",
+            "ENTH",
+            "Blue Mash",
+            "炙りなタウン",
+            "IdolPunch",
+          ],
+        },
+      ],
+      source: "https://gekirock.com/news/2026/12/eight_ball_festival_2027_1st_lineup.php",
+    },
+  ],
 };
 
 /** 共演や記念ステージなど、1組の名前ではない表記を、出演者ごとの名前に分ける */

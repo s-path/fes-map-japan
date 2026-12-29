@@ -28,7 +28,8 @@ function Deadline({ sale, today }: { sale: Sale; today: string }) {
   const left = daysBetween(today, sale.end);
   return (
     <>
-      {formatMonthDay(sale.end)}23:59まで
+      {formatMonthDay(sale.end)}
+      {sale.endTime ?? "23:59"}まで
       <b className="text-accent ml-1.5 font-black">{left === 0 ? "今日が締め切り" : `あと${left}日`}</b>
     </>
   );
