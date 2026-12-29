@@ -1,8 +1,9 @@
 // 詳細ページの「よくある質問」。答えはすべて掲載データから作る（データにないことは書かない）。
 
 import { ACCESS } from "@/data/access";
-import { type Fest, formatYearDates, nextEdition, pastYears } from "@/data/fests";
+import { type Fest, formatMonthDay, formatYearDates, nextEdition, pastYears } from "@/data/fests";
 import { latestLineup, lineupArtists } from "@/data/lineups";
+import { currentTickets, nextSale, saleState } from "@/data/tickets";
 import { prefFull } from "./lists";
 
 export type Faq = { q: string; a: string };
@@ -22,6 +23,23 @@ export function festFaq(f: Fest, today: string): Faq[] {
     q: `${f.name}の会場はどこですか？`,
     a: `${prefFull(f.pref)}の${f.venue}です。${f.note ? `${f.note}。` : ""}`,
   });
+  const t = currentTickets(f.slug, f.dates, today);
+  if (t) {
+    const open = t.sales.filter((s) => saleState(s, today) === "open");
+    out.push({
+      q: `${f.name}のチケットはいつ買えますか？`,
+      a: `${
+        open.length > 0
+          ? `${open
+              .map(
+                (s) =>
+                  `${s.name}${s.method ? `（${s.method}）` : ""}を${s.end ? `${formatMonthDay(s.end)}23:59まで` : ""}受け付けています`,
+              )
+              .join("。")}。`
+          : "いま確認できている受付はありません。"
+      }${nextSale(t, today) ?? ""}料金は${t.prices[0]}などです。最新の受付状況は公式サイトでご確認ください。`,
+    });
+  }
   const access = ACCESS[f.slug];
   if (access) {
     out.push({

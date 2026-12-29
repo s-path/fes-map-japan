@@ -12,6 +12,7 @@ npm run dev
 ## 構成
 
 - `data/fests.ts` … 掲載フェスのデータ（日程・会場・公式URL）
+- `data/tickets.ts` … チケットの料金と受付期間（公式サイトで確認できたものだけ。締め切りを過ぎると自動で「受付終了」になる）
 - `data/mapLayout.ts` … 地図上のピン位置と、PCで並べる都道府県カードの位置
 - `data/mapPaths.ts` … 日本列島イラストのパス
 - `components/FesMap.tsx` … トップの地図

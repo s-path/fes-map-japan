@@ -5,12 +5,14 @@ import { FesFinder, type FinderItem } from "@/components/FesFinder";
 import { FesMap } from "@/components/FesMap";
 import { Footer, Header, SectionHead, Ticker } from "@/components/Header";
 import { NextDateShort } from "@/components/NextDate";
+import { OpenTickets } from "@/components/TicketBox";
 import { BIG_FEST_SLUGS, FESTS, type Fest, getFest, REGIONS } from "@/data/fests";
 import { LINEUPS, lineupArtists } from "@/data/lineups";
 import { homeArticles } from "@/lib/articles";
 import { todayJst } from "@/lib/date";
 import { enFont } from "@/lib/fonts";
 import { MONTHS, PREFS, TYPES } from "@/lib/lists";
+import { ticketFests } from "@/lib/tickets";
 
 const SHORT: Record<string, string> = {
   "fuji-rock": "FUJI ROCK",
@@ -45,6 +47,9 @@ function finderItems(): FinderItem[] {
     };
   });
 }
+
+// 締め切りを過ぎたチケットの受付を、1日1回作り直して外す
+export const revalidate = 86400;
 
 const SECTION = "mx-auto max-w-[1280px] px-4 pt-10 pb-4 sm:px-10 sm:pt-18 sm:pb-6";
 
@@ -83,6 +88,16 @@ export default function Home() {
           </div>
         </div>
         <FesMap />
+      </section>
+
+      <section id="tickets" className={SECTION}>
+        <SectionHead en="TICKETS" jp="受付中のチケット" />
+        <OpenTickets fests={ticketFests(today)} today={today} />
+        <p className="m-0 mt-5">
+          <Link href="/tickets" className="text-brand text-[15px] font-bold">
+            チケットの先行・締め切り一覧を見る →
+          </Link>
+        </p>
       </section>
 
       <section id="calendar" className={SECTION}>
