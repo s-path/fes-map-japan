@@ -15,6 +15,8 @@ export type Fest = {
   dates: string[];
   url?: string;
   note?: string;
+  /** 公式の告知を読めず、未発表と言い切れないフェス（タイトルに「未発表」と出さない） */
+  unconfirmed?: true;
 };
 
 /** 掲載情報を最後に公式サイトなどで確認した日（週1回の確認で更新する） */
@@ -131,6 +133,7 @@ export const FESTS: Fest[] = [
     format: "野外",
     size: "中",
     dates: range("2026-08-29", "2026-08-30"),
+    unconfirmed: true,
   },
   {
     slug: "live-azuma",
@@ -560,6 +563,11 @@ export function toRuns(dates: string[]): string[][] {
 const DOW = ["日", "月", "火", "水", "木", "金", "土"];
 const dowOf = (date: string) => DOW[new Date(`${date}T00:00:00Z`).getUTCDay()];
 
+/** 「1月7日（木）」 */
+export function formatMonthDay(date: string, withDow = true): string {
+  return `${Number(date.slice(5, 7))}月${Number(date.slice(8, 10))}日${withDow ? `（${dowOf(date)}）` : ""}`;
+}
+
 /** date から見て target が何日後か（同じ日なら 0） */
 export function daysBetween(date: string, target: string): number {
   return Math.round((Date.parse(`${target}T00:00:00Z`) - Date.parse(`${date}T00:00:00Z`)) / 86400000);
@@ -633,6 +641,19 @@ export function nextEdition(dates: string[], today: string): NextEdition {
     dates: dates.filter((d) => d.startsWith(year)).sort(),
     daysUntil: daysBetween(today, next),
   };
+}
+
+/** 次回の日程が未発表のとき、発表を待っている年（毎年は開かれないフェスは undefined） */
+export function waitingYear(f: Fest, today: string): string | undefined {
+  if (
+    f.unconfirmed ||
+    f.dates.length === 0 ||
+    f.period.includes("不定期") ||
+    nextEdition(f.dates, today).status === "scheduled"
+  )
+    return;
+  const last = Number(f.dates.toSorted()[f.dates.length - 1].slice(0, 4));
+  return String(Math.max(last + 1, Number(today.slice(0, 4))));
 }
 
 /** 「本日開催」「あと12日」 */

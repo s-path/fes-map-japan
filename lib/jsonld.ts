@@ -1,20 +1,29 @@
 // 構造化データ（JSON-LD）。Google にフェスの日程・会場を伝え、検索結果のイベント欄に出やすくする。
 
 import { type Fest, toRuns } from "@/data/fests";
-import { LINEUPS } from "@/data/lineups";
+import { creditNames, LINEUPS } from "@/data/lineups";
 import { SITE_NAME, SITE_URL } from "./site";
 
 const PREF_FULL: Record<string, string> = { 北海道: "北海道", 東京: "東京都", 京都: "京都府", 大阪: "大阪府" };
 const prefName = (p: string) => PREF_FULL[p] ?? `${p}県`;
 
-/** 連続する開催日ごとに1つのイベントにする（例：ROCK IN JAPAN の2週末は2件） */
-export function festEventsJsonLd(f: Fest, description: string) {
+/**
+ * 連続する開催日ごとに1つのイベントにする（例：ROCK IN JAPAN の2週末は2件）。
+ * 終わった回は出さない（会場は次回のものしか持っていないため、会場が変わったフェスで誤りになる）
+ */
+export function festEventsJsonLd(f: Fest, description: string, today: string) {
   const url = `${SITE_URL}/fes/${f.slug}`;
-  return toRuns(f.dates).map((run) => {
+  const runs = toRuns(f.dates).filter((run) => run[run.length - 1] >= today);
+  return runs.map((run) => {
     // その開催期間の出演者（出演日がわかるものはその日のぶん、わからないものはその年のぶん）
     const lineup = LINEUPS[f.slug]?.find((l) => String(l.year) === run[0].slice(0, 4));
     const names = [
-      ...new Set(lineup?.days.filter((d) => !d.day || run.includes(d.day)).flatMap((d) => d.artists) ?? []),
+      ...new Set(
+        lineup?.days
+          .filter((d) => !d.day || run.includes(d.day))
+          .flatMap((d) => d.artists)
+          .flatMap(creditNames) ?? [],
+      ),
     ];
     return {
       "@context": "https://schema.org",

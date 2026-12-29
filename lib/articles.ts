@@ -133,3 +133,27 @@ export function relatedArticles(a: Article, max = 5): Article[] {
     .sort((x, y) => score(y) - score(x))
     .slice(0, max);
 }
+
+/** 一覧ページに出す、そのフェスたちに関係する記事（特集 → フェス別ガイドの順） */
+export function articlesForFests(slugs: string[], max = 6): Article[] {
+  const rank = (a: Article) => (a.kind === "feature" || a.kind === "news" ? 0 : 1);
+  return allArticles()
+    .filter((a) => a.kind !== "guide" && a.fests.some((f) => slugs.includes(f)))
+    .sort((a, b) => rank(a) - rank(b))
+    .slice(0, max);
+}
+
+/** トップに出す記事。特集と速報 → 開催が近いフェスのガイド（1フェス1本）→ 準備ガイド の順 */
+export function homeArticles(today: string, max = 9): Article[] {
+  const all = allArticles();
+  const top = all.filter((a) => a.kind === "feature" || a.kind === "news").slice(0, 3);
+  const nextDay = (slug?: string) =>
+    getFest(slug ?? "")
+      ?.dates.filter((d) => d >= today)
+      .sort()[0] ?? "9999";
+  const byFest = new Map<string, Article>();
+  for (const a of all) if (a.kind === "fes" && a.fest && !byFest.has(a.fest)) byFest.set(a.fest, a);
+  const fes = [...byFest.values()].sort((a, b) => nextDay(a.fest).localeCompare(nextDay(b.fest))).slice(0, 3);
+  const guides = all.filter((a) => a.kind === "guide").sort((a, b) => b.weight - a.weight);
+  return [...top, ...fes, ...guides].slice(0, max);
+}

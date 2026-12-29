@@ -4,13 +4,14 @@ import { GoogleAnalytics } from "@/components/GoogleAnalytics";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"], weight: ["700", "800", "900"], variable: "--font-inter" });
+// weight を省くと可変フォント1本になり、@font-face が太さの数だけ増えない（最初に読むCSSが軽くなる）
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 // 英字だけの見出し・ロゴ・フェス名に使う（Kavoon は 400 のみ）
 const kavoon = Kavoon({ subsets: ["latin"], weight: "400", variable: "--font-kavoon" });
 // 日本語の本文・見出しに使う（さわらびゴシックは 400 のみ）
 const sawarabi = Sawarabi_Gothic({ subsets: ["latin"], weight: "400", variable: "--font-sawarabi" });
 // さわらびゴシックにない字（氣・團など）の予備
-const noto = Noto_Sans_JP({ subsets: ["latin"], weight: ["400", "500", "700", "900"], variable: "--font-noto" });
+const noto = Noto_Sans_JP({ subsets: ["latin"], variable: "--font-noto", preload: false });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

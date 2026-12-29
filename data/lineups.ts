@@ -431,6 +431,13 @@ export const LINEUPS: Record<string, Lineup[]> = {
   ],
 };
 
+/** 共演や記念ステージなど、1組の名前ではない表記を、出演者ごとの名前に分ける */
+const CREDITS: Record<string, string[]> = {
+  "10-FEET x G-FREAK FACTORY": ["10-FEET", "G-FREAK FACTORY"],
+  "ACIDMAN 30TH ANNIVERSARY": ["ACIDMAN"],
+};
+export const creditNames = (artist: string): string[] => CREDITS[artist] ?? [artist];
+
 export const latestLineup = (slug: string): Lineup | undefined => LINEUPS[slug]?.[0];
 
 /** 出演者の重複を除いた一覧（構造化データや説明文で使う） */
